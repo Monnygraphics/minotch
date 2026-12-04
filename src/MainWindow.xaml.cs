@@ -295,10 +295,11 @@ public partial class MainWindow : Window
             case Mode.Alert: w = 390; h = 62; r = 22; break;
             default: w = ClaudeOnNotch ? 270 : playing ? (settings.TitleInPill ? 330 : 210) : 200; h = 34; r = 17; break;
         }
+        if (TimerPill) { w = 116; h = 26; r = 13; }
         bool hidden = Tucked && settings.HiddenUntilHover, slim = Tucked && !hidden;
         if (slim) { w = SlimW; h = SlimH; r = 3; }
         if (hidden) { w = 200; h = 4; r = 2; }
-        Island.Margin = new Thickness(0, Tucked || settings.NotchShape ? 0 : TopGap, 0, 0);
+        Island.Margin = new Thickness(0, Tucked || TimerPill || settings.NotchShape ? 0 : TopGap, 0, 0);
         Island.Opacity = hidden ? 0 : 1; // alpha 0 also lets clicks through to the window underneath
         IslandContent.Opacity = Tucked ? 0 : 1;
         AnimateIsland(w, h, r, ms);
@@ -391,6 +392,12 @@ public partial class MainWindow : Window
         MiniRightText.Visibility = focusRunning || jobPercent != null || callSince != null ? Visibility.Visible : Visibility.Collapsed;
         MiniRightText.Text = focusRunning ? Fmt(focusLeft) : callSince != null ? CallClock : $"{jobPercent}%";
         MiniRightText.Foreground = focusBreak ? new SolidColorBrush(Color.FromRgb(0x7B, 0xD8, 0x8F)) : (Brush)FindResource("Accent");
+        if (TimerPill)
+        {
+            // Just the label and the time, sized for the small pill.
+            MiniArtBox.Visibility = Visibility.Collapsed;
+            MiniLeftText.Text = focusBreak ? "Break" : "Focus";
+        }
 
         if (mode == Mode.Compact) ApplyShape();
     }

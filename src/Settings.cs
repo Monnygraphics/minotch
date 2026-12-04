@@ -15,6 +15,7 @@ public sealed class Settings
     public bool SlimWhenCovered { get; set; } = true;
     public bool HiddenUntilHover { get; set; }
     public bool RestAsLine { get; set; } = true;
+    public bool FocusOnTop { get; set; } = true; // a running timer shows its time in a small pill at the top
     public bool DockEnabled { get; set; } = true;
     public List<DockPin>? DockPins { get; set; }
     public bool Quiet { get; set; }

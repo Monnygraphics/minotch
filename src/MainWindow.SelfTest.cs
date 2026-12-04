@@ -41,7 +41,10 @@ public partial class MainWindow
         var speaker = ((char)0xE767).ToString();
         settings.RestAsLine = true; UpdateCompact();
         lineWidth = 110; focusRunning = true; focusLeft = TimeSpan.FromMinutes(15); UpdateCompact(); DrawLine();
+        Snap(outDir, "04d-timer-on-top");
+        settings.FocusOnTop = false; UpdateCompact(); DrawLine();
         Snap(outDir, "04d-line-with-activity");
+        settings.FocusOnTop = true;
         focusRunning = false; focusLeft = TimeSpan.FromMinutes(settings.FocusMinutes); UpdateCompact(); DrawLine();
         Snap(outDir, "04e-line-resting");
         settings.RestAsLine = false;

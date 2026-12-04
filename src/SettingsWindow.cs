@@ -88,6 +88,7 @@ internal sealed class SettingsWindow : Window
                 Switch("A notch on every screen", "Resting on another screen brings the island there", s.IslandAllScreens, v => s.IslandAllScreens = v);
                 Head("Behaviour");
                 Switch("Rest as a thin line", "Opens when you rest on it", s.RestAsLine, v => s.RestAsLine = v);
+                Switch("Focus timer at the top", "While it runs, a small pill shows the time left", s.FocusOnTop, v => s.FocusOnTop = v);
                 Switch("Hide until hover", "Completely invisible at rest", s.HiddenUntilHover, v => s.HiddenUntilHover = v);
                 Switch("Slim when a window covers it", "Used when it does not rest as a line", s.SlimWhenCovered, v => s.SlimWhenCovered = v);
                 Switch("Hide in full-screen apps", "Games and films", s.HideInFullscreen, v => s.HideInFullscreen = v);
