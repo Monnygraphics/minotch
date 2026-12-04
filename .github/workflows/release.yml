@@ -1,0 +1,40 @@
+name: build
+
+on:
+  push:
+    branches: [master]
+    tags: ['v*']
+    paths: ['src/**', 'installer/**', '.github/workflows/release.yml']
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Publish a build that needs nothing installed
+        run: dotnet publish src/MonnyNotch.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o out
+      - name: Add the installer
+        shell: pwsh
+        run: |
+          Copy-Item installer/*.ps1 out/
+          Copy-Item README.md, LICENSE out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MonnyNotch-win-x64
+          path: out/
+          if-no-files-found: error
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          Compress-Archive -Path out/* -DestinationPath MonnyNotch-win-x64.zip
+          $notes = "Download MonnyNotch-win-x64.zip, unzip it, right-click install.ps1 and choose Run with PowerShell. Full steps in the README."
+          gh release create $env:GITHUB_REF_NAME MonnyNotch-win-x64.zip --title "MonnyNotch $env:GITHUB_REF_NAME" --notes $notes
