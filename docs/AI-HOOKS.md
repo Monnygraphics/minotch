@@ -39,7 +39,7 @@ Other agents can post the same shape to `/agent`:
 ## Claude Code: pop-ups only (simpler)
 
 To be told when Claude Code finishes or needs you, add this to `~/.claude/settings.json` yourself.
-MonnyNotch never edits that file.
+MiNotch never edits that file.
 
 ```json
 {
@@ -62,4 +62,4 @@ MonnyNotch never edits that file.
 | `POST /progress` | `{"label": "...", "percent": 0-100}` | Percent in the pill and the line |
 | `GET /ping` | | 200 if listening |
 
-Header on every request: `X-MonnyNotch-Key: <key>`. Requests from web browsers are refused.
+Header on every request: `X-MiNotch-Key` (the old `X-MiNotch-Key` also works): <key>`. Requests from web browsers are refused.

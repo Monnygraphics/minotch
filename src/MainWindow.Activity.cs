@@ -61,6 +61,7 @@ public partial class MainWindow
         if (timer is { } t)
         {
             double total = Math.Max(1, t.total.TotalSeconds);
+            actGlass.Still = settings.ReduceMotion;
             if (glass) actGlass.Set(1 - t.left.TotalSeconds / total, accent, (Brush)FindResource("Muted"));
             if (digits) { actTime.Text = Fmt(t.left); actTime.Foreground = accent; }
         }

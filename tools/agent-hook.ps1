@@ -1,11 +1,11 @@
 <#
-Claude Code hook: tells MonnyNotch what each session is doing. Claude Code passes the event as JSON on
+Claude Code hook: tells MiNotch what each session is doing. Claude Code passes the event as JSON on
 standard input. Only your prompt's first line, the folder name and the tool name leave the hook, and only
 to 127.0.0.1. It always exits quietly so it can never block Claude.
 #>
 try {
     $event = [Console]::In.ReadToEnd() | ConvertFrom-Json
-    $settings = Get-Content (Join-Path $env:APPDATA 'MonnyNotch\settings.json') -Raw | ConvertFrom-Json
+    $settings = Get-Content (Join-Path $env:APPDATA 'MiNotch\settings.json') -Raw | ConvertFrom-Json
     if (-not $settings.LocalApiEnabled) { exit 0 }
     $title = ''; $detail = ''
     switch ($event.hook_event_name) {
@@ -20,7 +20,7 @@ try {
         default { exit 0 }
     }
     $body = @{ id = "$($event.session_id)"; agent = 'Claude Code'; project = "$(Split-Path $event.cwd -Leaf)"; title = $title; detail = $detail; state = $state }
-    Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:4790/agent' -Headers @{ 'X-MonnyNotch-Key' = $settings.LocalApiKey } -ContentType 'application/json; charset=utf-8' -Body ($body | ConvertTo-Json -Compress) -TimeoutSec 2 | Out-Null
+    Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:4790/agent' -Headers @{ 'X-MiNotch-Key' = $settings.LocalApiKey } -ContentType 'application/json; charset=utf-8' -Body ($body | ConvertTo-Json -Compress) -TimeoutSec 2 | Out-Null
 }
 catch { }
 exit 0

@@ -1,5 +1,5 @@
 <#
-Run this yourself to connect Claude Code to MonnyNotch's AI agents tab. It adds five hooks to
+Run this yourself to connect Claude Code to MiNotch's AI agents tab. It adds five hooks to
 ~/.claude/settings.json, keeps everything already there, and saves a backup first. Run with -Remove to undo.
 #>
 param([switch]$Remove)
@@ -20,4 +20,4 @@ foreach ($event in 'UserPromptSubmit', 'PreToolUse', 'Notification', 'Stop', 'Se
     if ($list.Count) { $json['hooks'][$event] = $list } else { $json['hooks'].Remove($event) }
 }
 $json | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $file -Encoding utf8
-if ($Remove) { "Removed the MonnyNotch hooks." } else { "Added. Switch on Settings > AI in MonnyNotch, then start a new Claude Code session." }
+if ($Remove) { "Removed the MiNotch hooks." } else { "Added. Switch on Settings > AI in MiNotch, then start a new Claude Code session." }

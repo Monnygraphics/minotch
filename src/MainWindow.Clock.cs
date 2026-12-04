@@ -296,20 +296,42 @@ public partial class MainWindow
 /// </summary>
 internal sealed class Hourglass : FrameworkElement
 {
-    double progress, turn;
+    double progress, turn, target;
     Brush ink = Brushes.Gold, track = Brushes.Gray;
+    readonly System.Windows.Threading.DispatcherTimer spin = new() { Interval = TimeSpan.FromMilliseconds(40) };
 
-    public Hourglass(double size) { Width = Height = size; }
+    public bool Still { get; set; }
+
+    public Hourglass(double size)
+    {
+        Width = Height = size;
+        spin.Tick += (_, _) =>
+        {
+            // Half a turn in about half a second, easing in at the end.
+            double left = target - turn;
+            if (Math.Abs(left) < 1) { turn = target % 360; target = turn; spin.Stop(); }
+            else turn += Math.Sign(left) * Math.Max(4, Math.Abs(left) * 0.3);
+            InvalidateVisual();
+        };
+        Unloaded += (_, _) => spin.Stop();
+    }
 
     public void Set(double done, Brush accent, Brush rest)
     {
         bool flip = Math.Floor(DateTime.Now.TimeOfDay.TotalSeconds / 30) % 2 == 1;
-        double target = flip ? 180 : 0;
-        if (Math.Abs(done - progress) < 0.002 && target == turn && ink == accent) return;
+        double want = flip ? 180 : 0;
+        bool turning = Math.Abs((target % 360) - want) > 0.5;
+        if (Math.Abs(done - progress) < 0.002 && !turning && ink == accent) return;
         progress = Math.Clamp(done, 0, 1);
-        turn = target;
         ink = accent;
         track = rest;
+        if (turning)
+        {
+            // Always turn the same way round, like a real glass being flipped.
+            target = (turn % 360) + 180;
+            if (Still || !IsVisible) { turn = target % 360; target = turn; }
+            else spin.Start();
+        }
         InvalidateVisual();
     }
 

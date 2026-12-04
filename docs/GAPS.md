@@ -43,7 +43,20 @@ commit, push. Anything not proven stays listed here.
 | Gap | Fix | Proof |
 | --- | --- | --- |
 | Mirror other apps' notifications | Read the list Windows keeps for the person (wpndatabase.db) read-only through Windows' own SQLite; no package, certificate or Developer Mode | `--notif-probe`: reads this PC's WhatsApp, Phone Link and Chrome notifications with Developer Mode off |
-| Installer blocked by PowerShell execution policy on friends' machines | `installer/Install MonnyNotch.bat` runs `powershell -ExecutionPolicy Bypass`; `install.ps1` now has SmartScreen guidance at the top | build only |
+| Installer blocked by PowerShell execution policy on friends' machines | `installer/Install MiNotch.bat` runs `powershell -ExecutionPolicy Bypass`; `install.ps1` now has SmartScreen guidance at the top | build only |
+
+## Closed in 0.9 (4 December 2026)
+
+| Gap | Fix | Proof |
+| --- | --- | --- |
+| Other apps' notifications | Read Windows' own notification list, read-only; 4 s backup check; restarts itself | `--notif-probe` reads WhatsApp, Phone Link and Chrome with Developer Mode off |
+| Dock and Windows taskbar on top of each other on new installs | Taskbar hidden by default while the dock is on; 0.8 settings upgraded | settings migration in code; the crash guard was proven in 0.6 |
+| Timer only visible as a thin line | Activity pill: timer and Claude light, tiny, at the top | selftest 67a to 67e |
+| Clicking a Claude session only raised the Claude window | Opens the exact session through the Claude app's own link | link opened this PC's own session; other sessions need a hands-on click |
+| Dock and preview clicks sometimes ignored | Alt tap when Windows' focus lock refuses | build only; needs a hands-on click |
+| No clock, alarm or calculator | Clock tab | selftest 68 |
+| Timers lost on restart | Saved every 30 s and on quit | build only |
+| No way to quit from settings | Quit button; taskbar comes back | build only |
 
 ## Open: needs a hands-on test
 
@@ -53,6 +66,8 @@ commit, push. Anything not proven stays listed here.
 | Start with Windows | Switch on, restart |
 | Colour picker on two screens, quick note typing, dock play button | Use them |
 | Hover, clicks, drag and drop | Use them |
+| Activity pill live: Claude light colours, hourglass turning, hover to the right tab | Run 0.9 with a Claude session waiting and a timer running |
+| Alarm sound and timer sound | Set an alarm one minute ahead |
 
 ## Open: not built
 
