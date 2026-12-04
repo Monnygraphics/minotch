@@ -64,6 +64,7 @@ public partial class App : Application
         win = new MainWindow(settings) { ReadOnly = bench != null };
         win.Show();
         if (selftest != null) { _ = win.RunSelfTestAsync(selftest); return; }
+        _ = win.TryStartNotificationBridgeAsync();
 
         SearchWindow.IndexApps();
         search = new SearchWindow(() => ShowSettings());

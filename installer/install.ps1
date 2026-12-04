@@ -1,4 +1,13 @@
 # Installs MonnyNotch for the current user only. No administrator rights needed.
+#
+# TIP FOR FRIENDS: Double-click "Install MonnyNotch.bat" instead of this script.
+# If Windows SmartScreen warns "Windows protected your PC", click "More info" then
+# "Run anyway" - MonnyNotch is not signed with a paid certificate yet, so Windows
+# shows this for any new app from the internet.
+#
+# If you right-clicked this .ps1 and hit "Run with PowerShell" but nothing happened,
+# your PowerShell execution policy is blocking scripts. Use the .bat file instead,
+# or run: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 $ErrorActionPreference = 'Stop'
 $source = Join-Path $PSScriptRoot 'MonnyNotch.exe'
 if (-not (Test-Path -LiteralPath $source)) { throw "MonnyNotch.exe was not found next to this script." }

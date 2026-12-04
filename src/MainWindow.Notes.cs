@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Media;
+using MonnyNotch.Notifications;
 
 namespace MonnyNotch;
 
@@ -52,5 +53,26 @@ public partial class MainWindow
     {
         notes.Clear();
         TabNotes.Tag = null;
+    }
+
+    internal async Task TryStartNotificationBridgeAsync()
+    {
+        if (!NotificationBridge.IsSupported)
+        {
+            // Show "Set up notifications" button in the UI - set NoteHint text
+            Dispatcher.Invoke(() => NoteHint.Text =
+                "Windows notifications are not set up yet.\nRun installer\\enable-notifications.ps1 once to enable them.");
+            return;
+        }
+        bool ok = await NotificationBridge.TryStartAsync();
+        if (!ok)
+        {
+            Dispatcher.Invoke(() => NoteHint.Text =
+                "Notification access was denied.\nCheck Settings > Privacy > Notifications.");
+            return;
+        }
+        NotificationBridge.NotificationAdded   += n => Dispatcher.Invoke(() =>
+            Remember(n.AppName.Length > 0 ? "" : "", n.Title.Length > 0 ? n.Title : n.AppName, n.Body));
+        NotificationBridge.NotificationRemoved += id => { /* optionally mark dismissed */ };
     }
 }

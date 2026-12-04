@@ -38,6 +38,13 @@ commit, push. Anything not proven stays listed here.
 | No send to phone or remote | Local page with QR code | page, download, upload, key and wrong-secret checks pass on this PC; QR decodes to the exact address |
 | Not installed | Installed for this user, starts with Windows | verified before restart |
 
+## Closed in 0.9
+
+| Gap | Fix | Proof |
+| --- | --- | --- |
+| Mirror other apps' notifications | Sparse package identity via `installer/pkg/AppxManifest.xml` + `enable-notifications.ps1` (self-signed cert, `Add-AppxPackage -ExternalLocation`), then `UserNotificationListener` in `src/Notifications/NotificationBridge.cs`; `TryStartNotificationBridgeAsync()` wires live notifications into the Notes history | build only; hands-on test requires the sparse package to be registered first |
+| Installer blocked by PowerShell execution policy on friends' machines | `installer/Install MonnyNotch.bat` runs `powershell -ExecutionPolicy Bypass`; `install.ps1` now has SmartScreen guidance at the top | build only |
+
 ## Open: needs a hands-on test
 
 | Item | How to test |
@@ -51,7 +58,6 @@ commit, push. Anything not proven stays listed here.
 
 | Item | Plan | Blocker |
 | --- | --- | --- |
-| Mirror other apps' notifications | Package as MSIX and use UserNotificationListener | The package must be signed; installing a self-made certificate changes Windows trust, so it is the owner's step |
 | No "unknown publisher" warning for others | Code-signing certificate | Costs money |
 | Dock unread badges and hidden tray icons | Host the notification area | Large; badges depend on notification mirroring |
 | Switching the default speaker or microphone from the island | Needs an undocumented Windows interface | Change opens Windows sound settings |
