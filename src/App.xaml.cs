@@ -59,6 +59,13 @@ public partial class App : Application
         if (selftest == null) Taskbar.Restore(); // left over from a power cut, if anything
         bool firstRun = !System.IO.File.Exists(Settings.FilePath);
         settings = Settings.Load();
+        if (firstRun && StorePackage.Packaged)
+        {
+            // Store rule: nothing in Windows changes until the person asks. The dock (which hides the
+            // taskbar) waits until they switch it on in the welcome window.
+            settings.DockEnabled = false;
+            settings.HideTaskbar = true;
+        }
         if (selftest != null) settings = new Settings();
         Theme.Apply(settings);
 

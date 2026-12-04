@@ -58,7 +58,7 @@ internal sealed class SettingsWindow : Window
             nav.Children.Add(b);
         }
         pane.Children.Clear();
-        if (welcome) Note("Welcome to MiNotch. The notch rests as a line at the top centre: rest your mouse there. Pick what you want below, and set your city under Privacy.");
+        if (welcome) Note("Welcome to MiNotch. The notch rests as a line at the top centre: rest your mouse there. Want the dock too? Switch on Bottom dock below: it takes the Windows taskbar's place while MiNotch runs, and the taskbar comes back when you quit. Set your weather city under Privacy.");
         switch (section)
         {
             case "General":
@@ -67,7 +67,7 @@ internal sealed class SettingsWindow : Window
                 Button_("Quit MiNotch", "Closes the notch and the dock. The Windows taskbar comes back as it was. Nothing is deleted", "Quit", () => App.Current.Quit());
                 Head("Main parts");
                 Switch("Island at the top", "Turn the whole notch off", s.IslandEnabled, v => s.IslandEnabled = v);
-                Switch("Bottom dock", "Off leaves only the Windows taskbar", s.DockEnabled, v => s.DockEnabled = v);
+                Switch("Bottom dock", "Takes the Windows taskbar's place while MiNotch runs; off keeps the Windows taskbar", s.DockEnabled, v => s.DockEnabled = v);
                 Head("Windows taskbar");
                 Switch("Hide the Windows taskbar", "Comes back when MiNotch quits or crashes. Ctrl+Alt+Shift+Backspace also brings it back", s.HideTaskbar, v => s.HideTaskbar = v);
                 if (s.HideTaskbar && !Taskbar.HiddenByUs) Note("Something else is already hiding the taskbar, or the dock is off, so it was left alone.");

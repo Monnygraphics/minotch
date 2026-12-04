@@ -13,7 +13,9 @@ public partial class MainWindow
         selfTest = true;
         instant = true;
         Directory.CreateDirectory(outDir);
-        Root.Background = new LinearGradientBrush(Color.FromRgb(0x2B, 0x32, 0x45), Color.FromRgb(0x5A, 0x4A, 0x3E), 90);
+        // MINOTCH_SNAP_CLEAR=1 renders on a see-through background, for Store screenshots.
+        Root.Background = Environment.GetEnvironmentVariable("MINOTCH_SNAP_CLEAR") == "1" ? Brushes.Transparent
+            : new LinearGradientBrush(Color.FromRgb(0x2B, 0x32, 0x45), Color.FromRgb(0x5A, 0x4A, 0x3E), 90);
         shelf.Clear();
         settings.HiddenUntilHover = false; settings.SlimWhenCovered = true; settings.TitleInPill = false; settings.Quiet = false; settings.RestAsLine = false;
         mediaInfo = new MediaInfo();
