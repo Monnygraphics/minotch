@@ -82,7 +82,7 @@ internal sealed class LocalApi : IDisposable
                 if (head >= 0)
                 {
                     if (headers.ContainsKey("Origin")) status = 403; // browsers send this; scripts do not
-                    else if (!headers.TryGetValue("X-MonnyNotch-Key", out var key) || key != secret) status = 401;
+                    else if (!(headers.TryGetValue("X-MiNotch-Key", out var key) || headers.TryGetValue("X-MonnyNotch-Key", out key)) || key != secret) status = 401;
                     else if (length >= 0 && head + length <= used) status = Handle(request, Encoding.UTF8.GetString(buffer, head, length));
                 }
                 var reply = Encoding.ASCII.GetBytes($"HTTP/1.1 {status} {(status == 200 ? "OK" : "Refused")}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");

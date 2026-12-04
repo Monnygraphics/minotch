@@ -7,17 +7,21 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
-    <AssemblyName>MonnyNotch</AssemblyName>
+    <AssemblyName>MiNotch</AssemblyName>
     <RootNamespace>MonnyNotch</RootNamespace>
     <Version>0.9.0</Version>
     <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
     <TieredCompilation>true</TieredCompilation>
-    <Product>MonnyNotch</Product>
+    <Product>MiNotch</Product>
+    <ApplicationIcon>..\assets\minotch.ico</ApplicationIcon>
     <Company>MonnyCreaX</Company>
     <NoWarn>CA1416;CS8618</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <Using Remove="System.Drawing" />
     <Using Remove="System.Windows.Forms" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="..\assets\minotch.ico" Link="minotch.ico" />
   </ItemGroup>
 </Project>

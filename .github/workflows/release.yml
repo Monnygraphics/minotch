@@ -4,7 +4,7 @@ on:
   push:
     branches: [master]
     tags: ['v*']
-    paths: ['src/**', 'installer/**', '.github/workflows/release.yml']
+    paths: ['src/**', 'assets/**', 'installer/**', '.github/workflows/release.yml']
   workflow_dispatch:
 
 jobs:
@@ -26,7 +26,7 @@ jobs:
           Copy-Item README.md, LICENSE out/
       - uses: actions/upload-artifact@v4
         with:
-          name: MonnyNotch-win-x64
+          name: MiNotch-win-x64
           path: out/
           if-no-files-found: error
       - name: Publish the release
@@ -35,6 +35,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          Compress-Archive -Path out/* -DestinationPath MonnyNotch-win-x64.zip
-          $notes = "Download MonnyNotch-win-x64.zip, unzip it, right-click install.ps1 and choose Run with PowerShell. Full steps in the README."
-          gh release create $env:GITHUB_REF_NAME MonnyNotch-win-x64.zip --title "MonnyNotch $env:GITHUB_REF_NAME" --notes $notes
+          Compress-Archive -Path out/* -DestinationPath MiNotch-win-x64.zip
+          $notes = "Download MiNotch-win-x64.zip, unzip it, double-click Install MiNotch.bat. Full steps in the README."
+          gh release create $env:GITHUB_REF_NAME MiNotch-win-x64.zip --title "MiNotch $env:GITHUB_REF_NAME" --notes $notes

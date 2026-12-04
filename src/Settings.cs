@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace MonnyNotch;
 
-/// <summary>Everything the user can tune. Saved as JSON in %APPDATA%\MonnyNotch\settings.json.</summary>
+/// <summary>Everything the user can tune. Saved as JSON in %APPDATA%\MiNotch\settings.json.</summary>
 public sealed class Settings
 {
     public string Accent { get; set; } = "#D4AF37";
@@ -15,7 +15,17 @@ public sealed class Settings
     public bool SlimWhenCovered { get; set; } = true;
     public bool HiddenUntilHover { get; set; }
     public bool RestAsLine { get; set; } = true;
-    public bool FocusOnTop { get; set; } = true; // a running timer shows its time in a small pill at the top
+    public bool FocusOnTop { get; set; } = true; // the activity pill: a running timer and the Claude light, small, at the top
+    public string TimerStyle { get; set; } = "Digits"; // Digits | Hourglass | Both
+    // Timers carry on across a restart.
+    public bool FocusRunning { get; set; }
+    public bool FocusBreakNow { get; set; }
+    public double FocusLeftSeconds { get; set; }
+    public bool CountdownRunning { get; set; }
+    public double CountdownLeftSeconds { get; set; }
+    public double CountdownTotalSeconds { get; set; }
+    public DateTime? TimersSavedAt { get; set; }
+    public int? Version { get; set; }
     public bool DockEnabled { get; set; } = true;
     public List<DockPin>? DockPins { get; set; }
     public bool Quiet { get; set; }
@@ -30,7 +40,7 @@ public sealed class Settings
     public bool ClaudeSessionsEnabled { get; set; } = true;
     public string PlayerWave { get; set; } = "Wave";
     public string DockHide { get; set; } = "Covered"; // Covered | Always | Never
-    public string ClaudeFollow { get; set; } = "Dock"; // Both | Notch | Dock | Off
+    public string ClaudeFollow { get; set; } = "Both"; // Both | Notch | Dock | Off
     public string MicKey { get; set; } = "Ctrl+Alt+M";
     public string StripKey { get; set; } = "Ctrl+Alt+G";
     public string GameStripMode { get; set; } = "Off"; // Off | FullScreen | Always
@@ -46,7 +56,7 @@ public sealed class Settings
     public bool DockPreviews { get; set; } = true;
     public bool DockSwell { get; set; } = true;
     public bool SearchEnabled { get; set; } = true;
-    public bool HideTaskbar { get; set; }
+    public bool HideTaskbar { get; set; } = true; // with the dock on; it always comes back on quit or crash
     public bool LocalApiEnabled { get; set; }
     public string LocalApiKey { get; set; } = "";
     public string OpenKey { get; set; } = "Ctrl+Alt+`";
@@ -57,7 +67,7 @@ public sealed class Settings
     public int NoticeSeconds { get; set; } = 3;
     public List<string> HiddenTabs { get; set; } = new();
     public bool ShowMicHud { get; set; } = true;
-    public string CaptureFolder { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "MonnyNotch");
+    public string CaptureFolder { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "MiNotch");
     public bool ShowVolumeHud { get; set; } = true;
     public bool ShowCapsHud { get; set; } = true;
     public bool ShowBatteryHud { get; set; } = true;
@@ -71,22 +81,44 @@ public sealed class Settings
     public string LastTab { get; set; } = "media";
     public List<string> ShelfFiles { get; set; } = new();
 
-    static string Dir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MonnyNotch");
+    const int CurrentVersion = 2;
+    static string Dir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MiNotch");
+    static string OldDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MonnyNotch");
+
+    /// <summary>MiNotch was called MonnyNotch before 0.9: bring its settings, reminders and notes across once.</summary>
+    static void MoveFromOldName()
+    {
+        try
+        {
+            if (Directory.Exists(Dir) || !Directory.Exists(OldDir)) return;
+            Directory.CreateDirectory(Dir);
+            foreach (var file in Directory.GetFiles(OldDir)) File.Copy(file, Path.Combine(Dir, Path.GetFileName(file)), false);
+        }
+        catch { }
+    }
     public static string FilePath => Path.Combine(Dir, "settings.json");
 
     public static Settings Load()
     {
         try
         {
+            MoveFromOldName();
             if (File.Exists(FilePath))
             {
                 var s = JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath)) ?? new Settings();
                 if (string.Equals(s.Accent, "#F2A93A", StringComparison.OrdinalIgnoreCase)) s.Accent = "#D4AF37"; // the 0.1 default
+                if (s.Version is null or < 2)
+                {
+                    // 0.9: the dock replaces the taskbar instead of sitting on top of it, and Claude shows at the top too.
+                    if (s.DockEnabled) s.HideTaskbar = true;
+                    if (s.ClaudeFollow == "Dock") s.ClaudeFollow = "Both";
+                }
+                s.Version = CurrentVersion;
                 return s;
             }
         }
         catch { }
-        return new Settings();
+        return new Settings { Version = CurrentVersion };
     }
 
     public void OpenFile()

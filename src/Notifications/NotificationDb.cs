@@ -30,7 +30,7 @@ public sealed class NotificationDb : IDisposable
 
     long lastId = -1;
     FileSystemWatcher? watcher;
-    System.Threading.Timer? debounce;
+    System.Threading.Timer? debounce, backstop;
     readonly object gate = new();
     readonly Dictionary<string, string> names = new();
 
@@ -44,10 +44,18 @@ public sealed class NotificationDb : IDisposable
         watcher.Changed += (_, _) => debounce?.Change(400, Timeout.Infinite);
         debounce = new System.Threading.Timer(_ => Poll(), null, Timeout.Infinite, Timeout.Infinite);
         watcher.EnableRaisingEvents = true;
+        // File change events can be missed (Windows writes through a memory map), so look every few seconds too.
+        backstop = new System.Threading.Timer(_ => Poll(), null, 4000, 4000);
         return first;
     }
 
     void Poll()
+    {
+        if (!Monitor.TryEnter(gate)) return;
+        try { PollLocked(); } finally { Monitor.Exit(gate); }
+    }
+
+    void PollLocked()
     {
         lock (gate)
         {
@@ -176,6 +184,7 @@ public sealed class NotificationDb : IDisposable
     {
         if (watcher != null) { watcher.EnableRaisingEvents = false; watcher.Dispose(); watcher = null; }
         debounce?.Dispose();
+        backstop?.Dispose();
     }
 
     const int SQLITE_OPEN_READONLY = 0x1, SQLITE_OPEN_URI = 0x40, SQLITE_ROW = 100;

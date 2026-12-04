@@ -20,7 +20,7 @@ internal sealed class DesktopWidget : Window
         Kind = kind;
         this.island = island;
         WindowStyle = WindowStyle.None; AllowsTransparency = true; Background = Brushes.Transparent; ShowInTaskbar = false;
-        ShowActivated = false; ResizeMode = ResizeMode.NoResize; SizeToContent = SizeToContent.Height; Width = 210; Title = "MonnyNotch widget";
+        ShowActivated = false; ResizeMode = ResizeMode.NoResize; SizeToContent = SizeToContent.Height; Width = 210; Title = "MiNotch widget";
         FontFamily = (FontFamily)Application.Current.FindResource("UI");
         SetResourceReference(ForegroundProperty, "Ink");
 

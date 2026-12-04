@@ -37,7 +37,7 @@ public partial class MainWindow
     {
         var w = new Window
         {
-            Title = "MonnyNotch: to your phone", Width = 340, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize,
+            Title = "MiNotch: to your phone", Width = 340, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize,
             WindowStartupLocation = WindowStartupLocation.CenterScreen, Topmost = true,
             Background = new SolidColorBrush(Color.FromRgb(0x12, 0x11, 0x0F)), Foreground = (Brush)FindResource("Ink"), FontFamily = (FontFamily)FindResource("UI"),
         };
@@ -46,7 +46,7 @@ public partial class MainWindow
         TextBlock Line(string t, double size, double top, double dim) => new() { Text = t, FontSize = size, Opacity = dim, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, Margin = new Thickness(0, top, 0, 0) };
         stack.Children.Add(Line("Scan with your phone's camera, on the same Wi-Fi.", 13, 12, 1));
         stack.Children.Add(Line(count == 0 ? "Your phone can send files here and use the remote." : $"{count} file(s) from the shelf are ready. Your phone can also send files back and use the remote.", 11.5, 6, 0.75));
-        stack.Children.Add(Line("Windows may ask to allow MonnyNotch on private networks. Closes after 10 quiet minutes, or when you close this window.", 11, 8, 0.6));
+        stack.Children.Add(Line("Windows may ask to allow MiNotch on private networks. Closes after 10 quiet minutes, or when you close this window.", 11, 8, 0.6));
         stack.Children.Add(new System.Windows.Controls.TextBox { Text = address, IsReadOnly = true, FontSize = 11, Margin = new Thickness(0, 10, 0, 0), TextAlignment = TextAlignment.Center });
         w.Content = stack;
         w.SourceInitialized += (_, _) => Native.DarkTitleBar(w);

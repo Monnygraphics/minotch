@@ -41,6 +41,9 @@
                      Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis"/>
         </DockPanel>
 
+        <!-- ================= ACTIVITY (tiny: Claude light, timer, sound), built in code ================= -->
+        <StackPanel x:Name="Activity" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+
         <!-- ================= HUD (volume, mic, caps lock, battery) ================= -->
         <Grid x:Name="Hud" Margin="14,0" Visibility="Collapsed">
           <Grid.ColumnDefinitions>
@@ -105,6 +108,7 @@
             <RadioButton x:Name="TabClip" Style="{StaticResource TabButton}" Content="&#xE77F;" ToolTip="Clipboard" Checked="Tab_Checked"/>
             <RadioButton x:Name="TabControls" Style="{StaticResource TabButton}" Content="&#xE9E9;" ToolTip="Controls" Checked="Tab_Checked"/>
             <RadioButton x:Name="TabWidgets" Style="{StaticResource TabButton}" Content="&#xE787;" ToolTip="Today" Checked="Tab_Checked"/>
+            <RadioButton x:Name="TabClock" Style="{StaticResource TabButton}" Content="&#xE916;" ToolTip="Clock" Checked="Tab_Checked"/>
             <RadioButton x:Name="TabTools" Style="{StaticResource TabButton}" Content="&#xE90F;" ToolTip="Tools" Checked="Tab_Checked"/>
             <RadioButton x:Name="TabAgents" Style="{StaticResource TabButton}" Content="&#xE756;" ToolTip="AI agents" Checked="Tab_Checked"/>
             <RadioButton x:Name="TabReminders" Style="{StaticResource TabButton}" Content="&#xE823;" ToolTip="Reminders" Checked="Tab_Checked"/>
@@ -114,6 +118,7 @@
           </StackPanel>
 
           <Grid Grid.Row="1" Margin="0,8,0,0">
+            <Grid x:Name="ClockPanel" Visibility="Collapsed"/>
             <!-- Music -->
             <StackPanel x:Name="MediaPanel" VerticalAlignment="Center">
               <DockPanel>

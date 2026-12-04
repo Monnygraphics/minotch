@@ -150,7 +150,7 @@ internal sealed class PhoneServer : IDisposable
             if (File.Exists(shelf[i])) list.Append($"<a class=f href=\"f/{i}\">{WebUtility.HtmlEncode(System.IO.Path.GetFileName(shelf[i]))}</a>");
         if (list.Length == 0) list.Append("<p>Nothing on the shelf yet.</p>");
         return """
-<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>MonnyNotch</title>
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>MiNotch</title>
 <style>body{margin:0;padding:18px;background:#0e0d0c;color:#f6f1e3;font:16px system-ui}h2{font-size:12px;letter-spacing:.08em;color:#d4af37;text-transform:uppercase;margin:22px 0 8px}
 .f,button,label{display:block;background:#1d1b18;border:1px solid #d4af3747;border-radius:12px;color:inherit;padding:14px;margin:0 0 8px;text-decoration:none;font:600 15px system-ui;word-break:break-all}
 .g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.g button{margin:0;text-align:center}input{display:none}#s{color:#a59f8e}</style>

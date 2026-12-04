@@ -15,7 +15,7 @@ internal sealed class SettingsWindow : Window
 {
     static readonly string[] Sections = { "General", "Look", "Notch", "Features", "Dock", "Pop-ups", "Access", "Search", "Keys", "AI", "Privacy" };
     static readonly (string key, string name)[] Tabs =
-        { ("media", "Music"), ("notes", "Notifications"), ("shelf", "Shelf"), ("clipboard", "Clipboard"), ("controls", "Controls"), ("today", "Today"), ("tools", "Tools"), ("agents", "AI agents"), ("reminders", "Reminders"), ("calls", "Calls") };
+        { ("media", "Music"), ("notes", "Notifications"), ("shelf", "Shelf"), ("clipboard", "Clipboard"), ("controls", "Controls"), ("today", "Today"), ("clock", "Clock"), ("tools", "Tools"), ("agents", "AI agents"), ("reminders", "Reminders"), ("calls", "Calls") };
 
     readonly Settings s;
     readonly Action<bool> apply; // true when the look changed
@@ -28,7 +28,7 @@ internal sealed class SettingsWindow : Window
     {
         s = settings;
         this.apply = apply;
-        Title = "MonnyNotch settings"; Width = 660; Height = 560; MinWidth = 560; MinHeight = 420;
+        Title = "MiNotch settings"; try { Icon = System.Windows.Media.Imaging.BitmapFrame.Create(new Uri("pack://application:,,,/minotch.ico")); } catch { } Width = 660; Height = 560; MinWidth = 560; MinHeight = 420;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         Background = new SolidColorBrush(Color.FromRgb(0x12, 0x11, 0x0F));
         FontFamily = (FontFamily)Application.Current.FindResource("UI");
@@ -58,17 +58,18 @@ internal sealed class SettingsWindow : Window
             nav.Children.Add(b);
         }
         pane.Children.Clear();
-        if (welcome) Note("Welcome to MonnyNotch. The notch rests as a line at the top centre: rest your mouse there. Pick what you want below, and set your city under Privacy.");
+        if (welcome) Note("Welcome to MiNotch. The notch rests as a line at the top centre: rest your mouse there. Pick what you want below, and set your city under Privacy.");
         switch (section)
         {
             case "General":
                 Head("Startup");
                 Switch("Start with Windows", "Opens by itself when you sign in", App.StartupEnabled(), App.SetStartup);
+                Button_("Quit MiNotch", "Closes the notch and the dock. The Windows taskbar comes back as it was. Nothing is deleted", "Quit", () => App.Current.Quit());
                 Head("Main parts");
                 Switch("Island at the top", "Turn the whole notch off", s.IslandEnabled, v => s.IslandEnabled = v);
                 Switch("Bottom dock", "Off leaves only the Windows taskbar", s.DockEnabled, v => s.DockEnabled = v);
                 Head("Windows taskbar");
-                Switch("Hide the Windows taskbar", "Comes back when MonnyNotch quits or crashes. Ctrl+Alt+Shift+Backspace also brings it back", s.HideTaskbar, v => s.HideTaskbar = v);
+                Switch("Hide the Windows taskbar", "Comes back when MiNotch quits or crashes. Ctrl+Alt+Shift+Backspace also brings it back", s.HideTaskbar, v => s.HideTaskbar = v);
                 if (s.HideTaskbar && !Taskbar.HiddenByUs) Note("Something else is already hiding the taskbar, or the dock is off, so it was left alone.");
                 break;
             case "Look":
@@ -88,7 +89,8 @@ internal sealed class SettingsWindow : Window
                 Switch("A notch on every screen", "Resting on another screen brings the island there", s.IslandAllScreens, v => s.IslandAllScreens = v);
                 Head("Behaviour");
                 Switch("Rest as a thin line", "Opens when you rest on it", s.RestAsLine, v => s.RestAsLine = v);
-                Switch("Focus timer at the top", "While it runs, a small pill shows the time left", s.FocusOnTop, v => s.FocusOnTop = v);
+                Switch("Activity at the top", "A tiny pill for a running timer and the Claude light, side by side when both are on", s.FocusOnTop, v => s.FocusOnTop = v);
+                Choice("Timer looks like", "On the activity pill", new[] { ("Digits", "Digits"), ("Hourglass", "Hourglass"), ("Both", "Both") }, s.TimerStyle, v => s.TimerStyle = v);
                 Switch("Hide until hover", "Completely invisible at rest", s.HiddenUntilHover, v => s.HiddenUntilHover = v);
                 Switch("Slim when a window covers it", "Used when it does not rest as a line", s.SlimWhenCovered, v => s.SlimWhenCovered = v);
                 Switch("Hide in full-screen apps", "Games and films", s.HideInFullscreen, v => s.HideInFullscreen = v);
@@ -153,7 +155,7 @@ internal sealed class SettingsWindow : Window
             case "AI":
                 Head("Claude sessions");
                 Switch("Show running Claude Code sessions", "Read from this PC; no setup needed", s.ClaudeSessionsEnabled, v => s.ClaudeSessionsEnabled = v);
-                Choice("Show session status", "The dock has a pulsing light by the bell. The notch steps forward only while Claude is minimised and busy", new[] { ("Dock light", "Dock"), ("Dock and notch", "Both"), ("Notch", "Notch"), ("Nowhere", "Off") }, s.ClaudeFollow, v => s.ClaudeFollow = v);
+                Choice("Show session status", "A light by the dock's bell and on the activity pill at the top: red when a session needs you, gold while working, a slow blink while idle. Shown while Claude is minimised or needs you. Click it to see the sessions", new[] { ("Dock light", "Dock"), ("Dock and notch", "Both"), ("Notch", "Notch"), ("Nowhere", "Off") }, s.ClaudeFollow, v => s.ClaudeFollow = v);
                 Head("Scripts and AI tools");
                 Switch("Let tools on this PC post to the island", "Only 127.0.0.1, and only with your secret key", s.LocalApiEnabled, v => s.LocalApiEnabled = v);
                 if (s.LocalApiEnabled)
@@ -204,7 +206,7 @@ internal sealed class SettingsWindow : Window
             Changed(false);
             if (section == "Privacy") Build();
         }
-        catch { MessageBox.Show(this, "That city could not be found. Check the spelling and your connection.", "MonnyNotch"); }
+        catch { MessageBox.Show(this, "That city could not be found. Check the spelling and your connection.", "MiNotch"); }
     }
 
     // ---------------------------------------------------------------- row builders

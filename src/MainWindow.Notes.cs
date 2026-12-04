@@ -56,11 +56,24 @@ public partial class MainWindow
     }
 
     NotificationDb? appNotes;
+    bool appNotesStarting;
+    DateTime appNotesTried;
+
+    /// <summary>Every few seconds: start reading notifications if they are wanted and not running yet, stop if not wanted.</summary>
+    void KeepNotificationsRunning()
+    {
+        if (selfTest || ReadOnly) return;
+        if (!settings.MirrorNotifications) { appNotes?.Dispose(); appNotes = null; return; }
+        if (appNotes != null || appNotesStarting || (DateTime.Now - appNotesTried).TotalSeconds < 30) return;
+        _ = TryStartNotificationBridgeAsync();
+    }
 
     /// <summary>Other apps' notifications, read from the list Windows keeps. Starts off the UI thread.</summary>
     internal async Task TryStartNotificationBridgeAsync()
     {
-        if (!settings.MirrorNotifications || !NotificationDb.Available) return;
+        if (!settings.MirrorNotifications || !NotificationDb.Available || appNotes != null || appNotesStarting) return;
+        appNotesStarting = true;
+        appNotesTried = DateTime.Now;
         try
         {
             var db = new NotificationDb();
@@ -72,8 +85,9 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            NoteHint.Text = "Nothing yet. What the island says shows up here.\n\nWindows notifications could not be read: " + ex.Message;
+            NoteHint.Text = "Nothing yet. What the island says shows up here.\n\nWindows notifications could not be read yet (" + ex.Message + "). Trying again shortly.";
         }
+        finally { appNotesStarting = false; }
     }
 
     void AddAppNote(WinNotification n, bool popUp)

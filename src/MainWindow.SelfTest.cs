@@ -153,6 +153,27 @@ public partial class MainWindow
         Snap(outDir, "61-tab-agents");
         Collapse(); settings.ClaudeFollow = "Both"; claudeAway = true; UpdateCompact();
         Snap(outDir, "66-pill-claude-minimised");
+        // The activity pill: Claude alone, Claude with a timer, each timer style, idle Claude.
+        settings.RestAsLine = true;
+        UpdateCompact(); Snap(outDir, "67a-activity-claude-needs");
+        focusRunning = true; focusLeft = TimeSpan.FromMinutes(12.25); settings.TimerStyle = "Digits"; UpdateCompact();
+        Snap(outDir, "67b-activity-claude-and-timer");
+        settings.TimerStyle = "Hourglass"; UpdateCompact(); Snap(outDir, "67c-activity-hourglass");
+        settings.TimerStyle = "Both"; UpdateCompact(); Snap(outDir, "67d-activity-both");
+        agents.Clear(); settings.TimerStyle = "Digits"; UpdateCompact(); Snap(outDir, "67e-activity-timer-only");
+        focusRunning = false; focusLeft = TimeSpan.FromMinutes(settings.FocusMinutes);
+        UpdateAgent(new AgentUpdate("4", "Claude Code", "notch", "Quiet session", "", "done"));
+        UpdateCompact(); Snap(outDir, "67f-activity-claude-idle");
+        agents.Clear(); settings.RestAsLine = false; claudeAway = false; UpdateCompact();
+        cdLeft = TimeSpan.FromMinutes(4.5); cdTotal = TimeSpan.FromMinutes(5); cdRunning = true;
+        reminders.Add(new Reminder { Text = "Alarm  07:30", Due = DateTime.Today.AddDays(1).AddHours(7.5), Base = DateTime.Today.AddDays(1).AddHours(7.5) });
+        Expand("clock"); calcBox!.Text = "12.5% of 2400 = 2400*12.5%"; calcBox.Text = "2400*12.5%";
+        Snap(outDir, "68-tab-clock");
+        Collapse(); cdRunning = false;
+        claudeAway = true;
+        UpdateAgent(new AgentUpdate("1", "Claude Code", "storefront", "Fix tax rounding at checkout", "Allow Bash?", "needs"));
+        UpdateAgent(new AgentUpdate("2", "Claude Code", "api", "Rate limits for the public API", "", "done"));
+        UpdateAgent(new AgentUpdate("3", "Claude Code", "notch", "Redesign the agents tab", "Edit MainWindow.Agents.cs", "working"));
         claudeAway = false; Expand("agents");
         reminders = new() { new Reminder { Text = "Send the invoice", Due = DateTime.Now.AddHours(2), Base = DateTime.Now.AddHours(2) }, new Reminder { Text = "Stand-up with the design team", Due = DateTime.Now.AddDays(1), Base = DateTime.Now.AddDays(1), Repeat = "weekdays" } };
         SelectTab("reminders"); RemindText.Text = "Call the dentist";

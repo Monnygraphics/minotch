@@ -21,7 +21,7 @@ public partial class MainWindow : Window
     const double OpenW = 396, OpenR = 24, TopGap = 6;
     static readonly Dictionary<string, double> PaneHeight = new()
     {
-        ["calls"] = 222, ["agents"] = 236, ["reminders"] = 286, ["tools"] = 248, ["media"] = 200, ["notes"] = 256, ["shelf"] = 186, ["clipboard"] = 226, ["controls"] = 246, ["today"] = 322,
+        ["calls"] = 222, ["agents"] = 236, ["reminders"] = 286, ["tools"] = 248, ["media"] = 200, ["notes"] = 256, ["shelf"] = 186, ["clipboard"] = 226, ["controls"] = 246, ["today"] = 322, ["clock"] = 208,
     };
     string currentTab = "media";
 
@@ -64,6 +64,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         bars = new[] { Bar0, Bar1, Bar2, Bar3, Bar4 };
         focusLeft = TimeSpan.FromMinutes(settings.FocusMinutes);
+        if (!ReadOnly) RestoreTimers();
         hoverTimer.Interval = TimeSpan.FromMilliseconds(Math.Max(0, settings.HoverDelayMs));
 
         ShelfList.ItemsSource = shelf;
@@ -92,7 +93,7 @@ public partial class MainWindow : Window
         Island.DragLeave += (_, _) => leaveTimer.Start();
         Island.Drop += Island_Drop;
         hoverTimer.Tick += (_, _) => { hoverTimer.Stop(); OpenFromPointer(); };
-        leaveTimer.Tick += (_, _) => { leaveTimer.Stop(); if (!Island.IsMouseOver && !PointerOnIsland() && !dragOut && Mouse.Captured == null && !held && !NoteBox.IsKeyboardFocused && !RemindText.IsKeyboardFocused && !RemindTime.IsKeyboardFocused && !TodoBox.IsKeyboardFocused) Collapse(); };
+        leaveTimer.Tick += (_, _) => { leaveTimer.Stop(); if (!Island.IsMouseOver && !PointerOnIsland() && !dragOut && Mouse.Captured == null && !held && !TypingInIsland && !NoteBox.IsKeyboardFocused && !RemindText.IsKeyboardFocused && !RemindTime.IsKeyboardFocused && !TodoBox.IsKeyboardFocused) Collapse(); };
         hudTimer.Tick += (_, _) => { hudTimer.Stop(); EndHud(); };
         fast.Tick += (_, _) => FastTick();
         slow.Tick += (_, _) => SlowTick();
@@ -197,7 +198,7 @@ public partial class MainWindow : Window
     {
         if (selfTest || ReadOnly) return;
         settings.ShelfFiles = shelf.Select(s => s.Path).ToList();
-        settings.Save();
+        SaveTimers();
     }
 
     // ------------------------------------------------------------------ island states
@@ -233,6 +234,7 @@ public partial class MainWindow : Window
 
     void OpenFromPointer()
     {
+        if (ActivityTab() is string activity) { Expand(activity); return; }
         if (mode != Mode.Notice) { Expand(null); return; }
         var before = currentTab;
         Expand("notes");
@@ -295,11 +297,12 @@ public partial class MainWindow : Window
             case Mode.Alert: w = 390; h = 62; r = 22; break;
             default: w = ClaudeOnNotch ? 270 : playing ? (settings.TitleInPill ? 330 : 210) : 200; h = 34; r = 17; break;
         }
-        if (TimerPill) { w = 116; h = 26; r = 13; }
+        if (UpdateActivity() is double aw) { w = aw; h = 22; r = 11; Compact.Visibility = Visibility.Collapsed; }
+        else if (mode == Mode.Compact && Compact.Visibility != Visibility.Visible) { Compact.Visibility = Visibility.Visible; Compact.Opacity = 1; }
         bool hidden = Tucked && settings.HiddenUntilHover, slim = Tucked && !hidden;
         if (slim) { w = SlimW; h = SlimH; r = 3; }
         if (hidden) { w = 200; h = 4; r = 2; }
-        Island.Margin = new Thickness(0, Tucked || TimerPill || settings.NotchShape ? 0 : TopGap, 0, 0);
+        Island.Margin = new Thickness(0, Tucked || ActivityPill || settings.NotchShape ? 0 : TopGap, 0, 0);
         Island.Opacity = hidden ? 0 : 1; // alpha 0 also lets clicks through to the window underneath
         IslandContent.Opacity = Tucked ? 0 : 1;
         AnimateIsland(w, h, r, ms);
@@ -312,7 +315,7 @@ public partial class MainWindow : Window
     {
         // A soft shadow under the open shapes, a gold glow round the music pill, nothing round the idle pill
         // (any shadow pixel would also swallow clicks meant for the window underneath).
-        bool glow = mode == Mode.Compact && playing && !Tucked;
+        bool glow = mode == Mode.Compact && playing && !Tucked && !ActivityPill; // the activity pill stays plain: no stray pixels
         Shadow.Visibility = mode != Mode.Compact || glow ? Visibility.Visible : Visibility.Hidden;
         ClipShadow();
         IslandGlow.Color = glow ? ((SolidColorBrush)FindResource("Accent")).Color : Colors.Black;
@@ -392,12 +395,6 @@ public partial class MainWindow : Window
         MiniRightText.Visibility = focusRunning || jobPercent != null || callSince != null ? Visibility.Visible : Visibility.Collapsed;
         MiniRightText.Text = focusRunning ? Fmt(focusLeft) : callSince != null ? CallClock : $"{jobPercent}%";
         MiniRightText.Foreground = focusBreak ? new SolidColorBrush(Color.FromRgb(0x7B, 0xD8, 0x8F)) : (Brush)FindResource("Accent");
-        if (TimerPill)
-        {
-            // Just the label and the time, sized for the small pill.
-            MiniArtBox.Visibility = Visibility.Collapsed;
-            MiniLeftText.Text = focusBreak ? "Break" : "Focus";
-        }
 
         if (mode == Mode.Compact) ApplyShape();
     }
@@ -477,6 +474,10 @@ public partial class MainWindow : Window
         if (seconds % 2 == 0) UpdateStrip();
         if (seconds % 5 == 0) ForgetOldAgents();
         if (focusRunning && seconds % 1 == 0) App.Current.PokeDock();
+        ClockTick();
+        TickActivity();
+        if (seconds % 5 == 0) KeepNotificationsRunning();
+        if ((focusRunning || cdRunning) && seconds % 30 == 0) SaveTimers();
         if (resting) DrawLine();
         if (seconds % 60 == 0)
         {
@@ -585,7 +586,7 @@ public partial class MainWindow : Window
 
     void SelectTab(string tab)
     {
-        var rb = tab switch { "calls" => TabCalls, "agents" => TabAgents, "reminders" => TabReminders, "tools" => TabTools, "notes" => TabNotes, "controls" => TabControls, "shelf" => TabShelf, "clipboard" => TabClip, "today" => TabWidgets, _ => TabMedia };
+        var rb = tab switch { "calls" => TabCalls, "agents" => TabAgents, "reminders" => TabReminders, "tools" => TabTools, "notes" => TabNotes, "controls" => TabControls, "shelf" => TabShelf, "clipboard" => TabClip, "today" => TabWidgets, "clock" => TabClock, _ => TabMedia };
         if (rb.IsChecked == true) Tab_Checked(rb, new RoutedEventArgs());
         else rb.IsChecked = true;
     }
@@ -593,12 +594,14 @@ public partial class MainWindow : Window
     void Tab_Checked(object sender, RoutedEventArgs e)
     {
         if (WidgetsPanel == null) return; // during InitializeComponent
-        string tab = sender == TabCalls ? "calls" : sender == TabAgents ? "agents" : sender == TabReminders ? "reminders" : sender == TabTools ? "tools" : sender == TabNotes ? "notes" : sender == TabControls ? "controls" : sender == TabShelf ? "shelf" : sender == TabClip ? "clipboard" : sender == TabWidgets ? "today" : "media";
+        string tab = sender == TabCalls ? "calls" : sender == TabAgents ? "agents" : sender == TabReminders ? "reminders" : sender == TabTools ? "tools" : sender == TabNotes ? "notes" : sender == TabControls ? "controls" : sender == TabShelf ? "shelf" : sender == TabClip ? "clipboard" : sender == TabWidgets ? "today" : sender == TabClock ? "clock" : "media";
         currentTab = tab;
         MediaPanel.Visibility = tab == "media" ? Visibility.Visible : Visibility.Collapsed;
         ShelfPanel.Visibility = tab == "shelf" ? Visibility.Visible : Visibility.Collapsed;
         ClipPanel.Visibility = tab == "clipboard" ? Visibility.Visible : Visibility.Collapsed;
         TodayPanel.Visibility = tab == "today" ? Visibility.Visible : Visibility.Collapsed;
+        ClockPanel.Visibility = tab == "clock" ? Visibility.Visible : Visibility.Collapsed;
+        if (tab == "clock") DrawClock();
         CallsPanel.Visibility = tab == "calls" ? Visibility.Visible : Visibility.Collapsed;
         if (tab == "calls" && !selfTest) DrawCall();
         AgentsPanel.Visibility = tab == "agents" ? Visibility.Visible : Visibility.Collapsed;
@@ -811,16 +814,15 @@ public partial class MainWindow : Window
     void ToggleFocus()
     {
         focusRunning = !focusRunning;
-        UpdateWidgets();
-        if (mode == Mode.Compact) UpdateCompact();
-        else if (mode == Mode.Hud) EndHud();
+        TimerChanged();
+        if (mode == Mode.Hud) EndHud();
         ShowHud("", focusRunning ? (focusBreak ? "Break running" : "Focus started") : "Timer paused", null, Fmt(focusLeft));
     }
 
     void FocusStart_Click(object s, RoutedEventArgs e)
     {
         focusRunning = !focusRunning;
-        UpdateWidgets();
+        TimerChanged();
     }
 
     void FocusReset_Click(object s, RoutedEventArgs e)
@@ -828,7 +830,7 @@ public partial class MainWindow : Window
         focusRunning = false;
         focusBreak = false;
         focusLeft = TimeSpan.FromMinutes(settings.FocusMinutes);
-        UpdateWidgets();
+        TimerChanged();
     }
 
     static string Fmt(TimeSpan t) => t.TotalHours >= 1 ? t.ToString(@"h\:mm\:ss") : t.ToString(@"m\:ss");

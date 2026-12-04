@@ -67,7 +67,7 @@ public partial class MainWindow
         {
             Screen = screen;
             WindowStyle = WindowStyle.None; AllowsTransparency = true; Background = Brushes.Transparent; Topmost = true;
-            ShowInTaskbar = false; ShowActivated = false; ResizeMode = ResizeMode.NoResize; Title = "MonnyNotch stand-in";
+            ShowInTaskbar = false; ShowActivated = false; ResizeMode = ResizeMode.NoResize; Title = "MiNotch stand-in";
             bool line = s.RestAsLine;
             Width = line ? 200 : 202;
             Height = line ? 8 : 42;

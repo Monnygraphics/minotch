@@ -23,7 +23,7 @@ internal sealed class PreviewWindow : Window
     {
         windows = list.Take(4).ToList();
         WindowStyle = WindowStyle.None; ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false; ShowActivated = false; Topmost = true;
-        Width = windows.Count * CardW + Pad * 2; Height = HeadH + ThumbH + Pad * 3; Title = "MonnyNotch Preview";
+        Width = windows.Count * CardW + Pad * 2; Height = HeadH + ThumbH + Pad * 3; Title = "MiNotch Preview";
         Background = new SolidColorBrush(Color.FromRgb(0x0E, 0x0D, 0x0C));
         FontFamily = (FontFamily)Application.Current.FindResource("UI");
         Foreground = (Brush)Application.Current.FindResource("Ink");

@@ -1,6 +1,6 @@
 @echo off
-title MonnyNotch Installer
-echo Installing MonnyNotch...
+title MiNotch Installer
+echo Installing MiNotch...
 powershell -ExecutionPolicy Bypass -NoProfile -File "%~dp0install.ps1"
 if errorlevel 1 (
   echo.

@@ -188,7 +188,7 @@ public partial class MainWindow
 
     string CaptureFolder() => Directory.Exists(Path.GetPathRoot(settings.CaptureFolder))
         ? settings.CaptureFolder
-        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "MonnyNotch");
+        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "MiNotch");
 
     void SaveCapture(BitmapSource img, byte[]? png, string folder)
     {

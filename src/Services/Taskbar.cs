@@ -5,8 +5,8 @@ using System.Text.Json;
 namespace MonnyNotch;
 
 /// <summary>
-/// Hides the Windows taskbar while MonnyNotch runs, and always gives it back: on quit, from a small second
-/// process if MonnyNotch is killed or crashes, at the next start after a power cut, and from a panic key.
+/// Hides the Windows taskbar while MiNotch runs, and always gives it back: on quit, from a small second
+/// process if MiNotch is killed or crashes, at the next start after a power cut, and from a panic key.
 /// What it was like before is written to disk first.
 /// </summary>
 internal static class Taskbar
@@ -73,12 +73,12 @@ internal static class Taskbar
         try { File.Delete(StateFile); } catch { }
     }
 
-    /// <summary>The guard process: wait for MonnyNotch to end, however it ends, then restore.</summary>
+    /// <summary>The guard process: wait for MiNotch to end, however it ends, then restore.</summary>
     public static void Guard(int pid, int state)
     {
         try { Process.GetProcessById(pid).WaitForExit(); } catch { }
-        // A newer MonnyNotch may already have taken over; then the taskbar is its business.
-        if (Process.GetProcessesByName("MonnyNotch").Any(p => p.Id != Environment.ProcessId && p.StartTime > Process.GetCurrentProcess().StartTime.AddSeconds(1))) return;
+        // A newer MiNotch may already have taken over; then the taskbar is its business.
+        if (Process.GetProcessesByName("MiNotch").Any(p => p.Id != Environment.ProcessId && p.StartTime > Process.GetCurrentProcess().StartTime.AddSeconds(1))) return;
         ownState = state;
         HiddenByUs = true; // so it is restored even if the note on disk has gone
         Restore();

@@ -41,7 +41,7 @@ internal sealed class SearchWindow : Window
     {
         this.openSettings = openSettings;
         WindowStyle = WindowStyle.None; AllowsTransparency = true; Background = Brushes.Transparent; Topmost = true;
-        ShowInTaskbar = false; ResizeMode = ResizeMode.NoResize; Width = 580; SizeToContent = SizeToContent.Height; Title = "MonnyNotch Search";
+        ShowInTaskbar = false; ResizeMode = ResizeMode.NoResize; Width = 580; SizeToContent = SizeToContent.Height; Title = "MiNotch Search";
         FontFamily = (FontFamily)Application.Current.FindResource("UI");
 
         box = new TextBox { FontSize = 18, BorderThickness = new Thickness(0), Background = Brushes.Transparent, Padding = new Thickness(6, 4, 6, 4) };
@@ -125,7 +125,7 @@ internal sealed class SearchWindow : Window
         if (q.Length > 1)
         {
             if ("monnynotch settings".Contains(q, StringComparison.OrdinalIgnoreCase))
-                local.Add(new SearchHit("MonnyNotch settings", "Change look and features", "SET", null, openSettings));
+                local.Add(new SearchHit("MiNotch settings", "Change look and features", "SET", null, openSettings));
             foreach (var (title, uri) in Pages.Where(p => p.title.Contains(q, StringComparison.OrdinalIgnoreCase)).Take(2))
                 local.Add(new SearchHit(title, "Windows settings", "SET", null, () => Open(uri)));
         }
@@ -164,7 +164,7 @@ internal sealed class SearchWindow : Window
         try { Process.Start(new ProcessStartInfo(target) { UseShellExecute = true }); } catch { }
     }
 
-    static string? Sum(string q)
+    internal static string? Sum(string q)
     {
         if (q.Length < 3 || q.IndexOfAny(new[] { '+', '-', '*', '/' }) < 1 || q.Any(c => !"0123456789+-*/(). ".Contains(c))) return null;
         try

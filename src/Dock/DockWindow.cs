@@ -81,7 +81,7 @@ internal sealed class DockWindow : Window
         still = settings.ReduceMotion;
         WindowStyle = WindowStyle.None; AllowsTransparency = true; Background = Brushes.Transparent;
         Topmost = true; ShowInTaskbar = false; ShowActivated = false; ResizeMode = ResizeMode.NoResize;
-        SizeToContent = SizeToContent.WidthAndHeight; Title = "MonnyNotch Dock";
+        SizeToContent = SizeToContent.WidthAndHeight; Title = "MiNotch Dock";
         FontFamily = (FontFamily)Application.Current.FindResource("UI");
         Foreground = Res("Ink"); UseLayoutRounding = true;
 

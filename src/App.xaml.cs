@@ -114,6 +114,14 @@ public partial class App : Application
 
     public void PokeDock() => dock?.Poke();
 
+    /// <summary>Quit without leaving anything changed: the taskbar comes back, settings and timers are saved.</summary>
+    public void Quit()
+    {
+        if (tray != null) tray.Visible = false;
+        settingsWindow?.Close();
+        Shutdown();
+    }
+
     void ApplyTaskbar()
     {
         if (settings.HideTaskbar && settings.DockEnabled) Taskbar.Hide();
@@ -142,14 +150,14 @@ public partial class App : Application
 
     void BuildTray()
     {
-        tray = new System.Windows.Forms.NotifyIcon { Text = "MonnyNotch", Icon = MakeIcon(), Visible = true };
+        tray = new System.Windows.Forms.NotifyIcon { Text = "MiNotch", Icon = MakeIcon(), Visible = true };
         var menu = new System.Windows.Forms.ContextMenuStrip();
         menu.Items.Add("Settings", null, (_, _) => ShowSettings());
         menu.Items.Add("Open island", null, (_, _) => win!.Expand(null));
         menu.Items.Add("Quick search", null, (_, _) => ToggleSearch());
         menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
         menu.Items.Add("Bring back the Windows taskbar", null, (_, _) => GiveTaskbarBack());
-        menu.Items.Add("Quit MonnyNotch", null, (_, _) => { tray.Visible = false; Shutdown(); });
+        menu.Items.Add("Quit MiNotch (taskbar comes back)", null, (_, _) => Quit());
         tray.ContextMenuStrip = menu;
         tray.MouseClick += (_, a) => { if (a.Button == System.Windows.Forms.MouseButtons.Left) ShowSettings(); };
     }
@@ -166,19 +174,26 @@ public partial class App : Application
     public static bool StartupEnabled()
     {
         using var k = Registry.CurrentUser.OpenSubKey(RunKey);
-        return k?.GetValue("MonnyNotch") != null;
+        return k?.GetValue("MiNotch") != null || k?.GetValue("MonnyNotch") != null;
     }
 
     public static void SetStartup(bool on)
     {
         using var k = Registry.CurrentUser.CreateSubKey(RunKey);
-        if (on) k.SetValue("MonnyNotch", $"\"{Environment.ProcessPath}\"");
-        else k.DeleteValue("MonnyNotch", false);
+        k.DeleteValue("MonnyNotch", false); // the name before 0.9
+        if (on) k.SetValue("MiNotch", $"\"{Environment.ProcessPath}\"");
+        else k.DeleteValue("MiNotch", false);
     }
 
-    /// <summary>Tray icon drawn at runtime: a dark pill with a gold dot.</summary>
+    /// <summary>The app's own icon (MiNotch), at the tray's size; the old drawn pill if that fails.</summary>
     static System.Drawing.Icon MakeIcon()
     {
+        try
+        {
+            var res = GetResourceStream(new Uri("pack://application:,,,/minotch.ico"));
+            if (res != null) using (res.Stream) return new System.Drawing.Icon(res.Stream, System.Windows.Forms.SystemInformation.SmallIconSize);
+        }
+        catch { }
         try
         {
             var bmp = new System.Drawing.Bitmap(32, 32);

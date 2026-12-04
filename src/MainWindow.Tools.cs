@@ -87,7 +87,8 @@ public partial class MainWindow
         Collapse();
     }
 
-    static string NotesFile => System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "MonnyNotch", "notes.md");
+    static string NotesFile => File.Exists(OldNotes) ? OldNotes : System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "MiNotch", "notes.md");
+    static string OldNotes => System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "MonnyNotch", "notes.md");
 
     void Note_KeyDown(object s, KeyEventArgs e)
     {
@@ -99,7 +100,7 @@ public partial class MainWindow
             Directory.CreateDirectory(System.IO.Path.GetDirectoryName(NotesFile)!);
             File.AppendAllText(NotesFile, $"- {DateTime.Now:yyyy-MM-dd HH:mm}  {text}{Environment.NewLine}");
             NoteBox.Text = "";
-            NoteSaved.Text = "Saved to Documents, MonnyNotch, notes.md";
+            NoteSaved.Text = "Saved to " + NotesFile;
         }
         catch { NoteSaved.Text = "Could not save the note"; }
     }

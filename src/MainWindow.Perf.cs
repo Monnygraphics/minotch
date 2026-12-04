@@ -15,7 +15,7 @@ public partial class MainWindow
     double UiScale => Math.Clamp(settings.IslandScale, 0.8, 1.4);
     bool Still => instant || settings.ReduceMotion;
 
-    UIElement[] Panels => new UIElement[] { CallsPanel, AgentsPanel, RemindersPanel, ToolsPanel, MediaPanel, NotesPanel, ShelfPanel, ClipPanel, ControlsPanel, TodayPanel };
+    UIElement[] Panels => new UIElement[] { CallsPanel, AgentsPanel, RemindersPanel, ToolsPanel, MediaPanel, NotesPanel, ShelfPanel, ClipPanel, ControlsPanel, TodayPanel, ClockPanel };
 
     /// <summary>Lays every tab out once, out of sight, so that the first open is as quick as the rest.</summary>
     void WarmUp()
@@ -54,7 +54,7 @@ public partial class MainWindow
         hoverTimer.Interval = TimeSpan.FromMilliseconds(Math.Max(1, settings.HoverDelayMs));
 
         var tabs = new (string key, System.Windows.Controls.RadioButton button)[]
-            { ("media", TabMedia), ("notes", TabNotes), ("shelf", TabShelf), ("clipboard", TabClip), ("controls", TabControls), ("today", TabWidgets), ("tools", TabTools), ("agents", TabAgents), ("reminders", TabReminders), ("calls", TabCalls) };
+            { ("media", TabMedia), ("notes", TabNotes), ("shelf", TabShelf), ("clipboard", TabClip), ("controls", TabControls), ("today", TabWidgets), ("clock", TabClock), ("tools", TabTools), ("agents", TabAgents), ("reminders", TabReminders), ("calls", TabCalls) };
         foreach (var (key, button) in tabs) button.Visibility = settings.HiddenTabs.Contains(key) ? Visibility.Collapsed : Visibility.Visible;
         if (settings.HiddenTabs.Contains(currentTab)) SelectTab(tabs.First(t => !settings.HiddenTabs.Contains(t.key)).key);
 
@@ -124,7 +124,7 @@ public partial class MainWindow
         var report = new System.Text.StringBuilder();
         report.AppendLine($"ready after {(DateTime.Now - launched).TotalSeconds:0.0} s");
         await Task.Delay(6000);
-        foreach (var tab in new[] { "media", "notes", "shelf", "clipboard", "controls", "today", "tools", "agents", "reminders", "calls", "media" })
+        foreach (var tab in new[] { "media", "notes", "shelf", "clipboard", "controls", "today", "clock", "tools", "agents", "reminders", "calls", "media" })
         {
             var clock = Stopwatch.StartNew();
             var drawn = new TaskCompletionSource();

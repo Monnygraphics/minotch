@@ -24,7 +24,7 @@ internal sealed class GameStrip : Window
     public GameStrip()
     {
         WindowStyle = WindowStyle.None; AllowsTransparency = true; Background = Brushes.Transparent; Topmost = true; ShowInTaskbar = false;
-        ShowActivated = false; ResizeMode = ResizeMode.NoResize; SizeToContent = SizeToContent.WidthAndHeight; Title = "MonnyNotch game strip";
+        ShowActivated = false; ResizeMode = ResizeMode.NoResize; SizeToContent = SizeToContent.WidthAndHeight; Title = "MiNotch game strip";
         var card = new Border { CornerRadius = new CornerRadius(0, 0, 12, 12), Padding = new Thickness(14, 4, 14, 6), Child = text };
         card.SetResourceReference(Border.BackgroundProperty, "DockFill");
         text.SetResourceReference(TextBlock.ForegroundProperty, "Ink");

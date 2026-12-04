@@ -20,10 +20,7 @@ public partial class MainWindow
     bool zoneArmed = true;
     DateTime? zoneSince;
 
-    /// <summary>A running focus or break timer comes out of the line as a small pill with the time left.</summary>
-    bool TimerPill => mode == Mode.Compact && settings.FocusOnTop && focusRunning && callSince == null && !WaitingOnLine && !ClaudeOnNotch;
-
-    bool Tucked => mode == Mode.Compact && !ClaudeOnNotch && !TimerPill && (settings.HiddenUntilHover || settings.RestAsLine || (settings.SlimWhenCovered && covered));
+    bool Tucked => mode == Mode.Compact && !ClaudeOnNotch && !ActivityPill && (settings.HiddenUntilHover || settings.RestAsLine || (settings.SlimWhenCovered && covered));
 
     public void RefreshPresence()
     {
