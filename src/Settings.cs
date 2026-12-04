@@ -85,14 +85,24 @@ public sealed class Settings
     static string Dir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MiNotch");
     static string OldDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MonnyNotch");
 
-    /// <summary>MiNotch was called MonnyNotch before 0.9: bring its settings, reminders and notes across once.</summary>
+    /// <summary>
+    /// MiNotch was called MonnyNotch before 0.9: bring its settings and reminders across. A file the old
+    /// version saved later (it may have run on after the new folder appeared) wins over the copy here.
+    /// The taskbar note belongs to the copy that wrote it and is left alone.
+    /// </summary>
     static void MoveFromOldName()
     {
         try
         {
-            if (Directory.Exists(Dir) || !Directory.Exists(OldDir)) return;
+            if (!Directory.Exists(OldDir)) return;
             Directory.CreateDirectory(Dir);
-            foreach (var file in Directory.GetFiles(OldDir)) File.Copy(file, Path.Combine(Dir, Path.GetFileName(file)), false);
+            foreach (var file in Directory.GetFiles(OldDir))
+            {
+                var name = Path.GetFileName(file);
+                if (name.StartsWith("taskbar", StringComparison.OrdinalIgnoreCase)) continue;
+                var target = Path.Combine(Dir, name);
+                if (!File.Exists(target) || File.GetLastWriteTimeUtc(file) > File.GetLastWriteTimeUtc(target)) File.Copy(file, target, true);
+            }
         }
         catch { }
     }
