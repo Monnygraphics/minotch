@@ -32,6 +32,7 @@ public sealed class Settings
     public bool IslandEnabled { get; set; } = true;
     public bool NotchShape { get; set; }
     public double IslandScale { get; set; } = 1;
+    public double OpenScale { get; set; } = 0.88; // the open card, 12% under its design size
     public bool Glass { get; set; } = true;
     public string Theme { get; set; } = "Glass";
     public bool FrostedGlass { get; set; } = true;

@@ -17,7 +17,7 @@ public partial class MainWindow
         try
         {
             double k = Scale() , u = UiScale;
-            double w = OpenW * u, h = (40 + PaneHeight[currentTab]) * u, top = (settings.NotchShape ? 0 : TopGap) * u;
+            double w = OpenW * OpenScale * u, h = (40 + PaneHeight[currentTab]) * OpenScale * u, top = (settings.NotchShape ? 0 : TopGap) * u;
             var centre = TopCentre();
             double mid = centre.X;
             top += centre.Y;

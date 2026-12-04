@@ -81,6 +81,7 @@ internal sealed class SettingsWindow : Window
                 Choice("Music wave", "How the player line moves", MainWindow.WaveStyles.Select(w => (w, w)).ToArray(), s.PlayerWave, v => s.PlayerWave = v);
                 Head("Size");
                 Choice("Island size", "Smaller or larger", new[] { ("Small", 0.9), ("Normal", 1.0), ("Large", 1.15), ("Extra large", 1.3) }, s.IslandScale, v => s.IslandScale = v);
+                Choice("Open size", "How big the island is when it opens; the resting line and pills stay the same", new[] { ("Small", 0.82), ("Medium", 0.88), ("Large", 1.0) }, s.OpenScale, v => s.OpenScale = v, look: true);
                 Choice("Dock icon size", "Small is the default", new[] { ("Small", 22.0), ("Medium", 26.0) }, s.DockIconSize, v => s.DockIconSize = v, look: true);
                 break;
             case "Notch":

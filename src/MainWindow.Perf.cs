@@ -48,6 +48,7 @@ public partial class MainWindow
     {
         double k = UiScale;
         Root.LayoutTransform = new ScaleTransform(k, k);
+        Expanded.LayoutTransform = new ScaleTransform(OpenScale, OpenScale);
         Width = 470 * k;
         Height = 350 * k;
         if (hwnd != IntPtr.Zero) { PlaceWindow(); UpdateZone(); }

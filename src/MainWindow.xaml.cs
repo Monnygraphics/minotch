@@ -25,6 +25,9 @@ public partial class MainWindow : Window
     };
     string currentTab = "media";
 
+    /// <summary>The open card is drawn this much smaller than its design size (Settings > Look > Open size). The resting line and pills keep their size.</summary>
+    double OpenScale => Math.Clamp(settings.OpenScale, 0.7, 1.0);
+
     readonly Settings settings;
     readonly MediaService media = new();
     readonly AudioEndpoint audio = new();
@@ -291,7 +294,7 @@ public partial class MainWindow : Window
         bool playing = mediaInfo.HasSession && mediaInfo.IsPlaying;
         switch (mode)
         {
-            case Mode.Expanded: w = OpenW; h = 40 + PaneHeight[currentTab]; r = OpenR; break;
+            case Mode.Expanded: w = OpenW * OpenScale; h = (40 + PaneHeight[currentTab]) * OpenScale; r = OpenR * OpenScale; break;
             case Mode.Hud: w = 300; h = 38; r = 19; break;
             case Mode.Notice: w = 320; h = 44; r = 20; break;
             case Mode.Alert: w = 390; h = 62; r = 22; break;
