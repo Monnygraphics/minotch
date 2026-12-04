@@ -77,6 +77,15 @@ public partial class MainWindow
         Collapse();
         Remember(((char)0xE8D6).ToString(), "Harbour Lights", "The Quiet Rooms", art);
         Remember(((char)0xE121).ToString(), "Focus done", "Take 5 minutes");
+        if (Environment.GetEnvironmentVariable("MINOTCH_SNAP_CLEAR") == "1")
+        {
+            // Made-up notifications for promo pictures (names and messages are not real).
+            var bell = ((char)0xE7E7).ToString();
+            Remember(bell, "Amani Otieno", "WhatsApp  ·  Are we still on for 3pm?");
+            Remember(bell, "Design review in 10 minutes", "Calendar  ·  Studio room 2");
+            Remember(bell, "Your invoice was paid", "Mail  ·  KES 48,000 received");
+            Remember(bell, "Wanjiru", "Messages · phone  ·  Landed safely, call you later");
+        }
         Snap(outDir, "01b-idle-after-notices");
         Expand("media");
         Snap(outDir, "10b-tab-music-unread-dot");
@@ -98,6 +107,8 @@ public partial class MainWindow
 
         SelectTab("controls");
         await RefreshControlsAsync();
+        // Pictures for the public page and videos must not carry this PC's network or device names.
+        if (Environment.GetEnvironmentVariable("MINOTCH_SNAP_CLEAR") == "1") { WifiSub.Text = "Home Wi-Fi"; }
         Snap(outDir, "14-tab-controls");
         ShowMicState(false, "Muted");
         Snap(outDir, "14b-tab-controls-mic-muted");
@@ -144,7 +155,9 @@ public partial class MainWindow
         Snap(outDir, "40-solid-notch-teal-larger");
 
         Collapse();
-        settings.HiddenTabs.Clear(); settings.IslandScale = 1; settings.NotchShape = false; ApplySettings();
+        settings.HiddenTabs.Clear(); settings.IslandScale = 1; settings.NotchShape = false;
+        settings.Glass = true; settings.Accent = new Settings().Accent; Theme.Apply(settings); // back to the default look for the rest
+        ApplySettings();
         agents.Clear();
         UpdateAgent(new AgentUpdate("1", "Claude Code", "storefront", "Fix tax rounding at checkout", "Allow Bash?", "needs"));
         UpdateAgent(new AgentUpdate("2", "Claude Code", "api", "Rate limits for the public API", "", "done"));
@@ -253,7 +266,9 @@ public partial class MainWindow
         Root.UpdateLayout();
         ClipShadow();
         Dispatcher.Invoke(() => { }, DispatcherPriority.Render);
-        var rtb = new RenderTargetBitmap((int)(Root.ActualWidth * UiScale) * 2, (int)(Root.ActualHeight * UiScale) * 2, 192, 192, PixelFormats.Pbgra32);
+        // MINOTCH_SNAP_SCALE=3 (or 4) renders sharper pictures, for video.
+        int x = int.TryParse(Environment.GetEnvironmentVariable("MINOTCH_SNAP_SCALE"), out var k) && k is >= 1 and <= 4 ? k : 2;
+        var rtb = new RenderTargetBitmap((int)(Root.ActualWidth * UiScale) * x, (int)(Root.ActualHeight * UiScale) * x, 96 * x, 96 * x, PixelFormats.Pbgra32);
         rtb.Render(Root);
         var enc = new PngBitmapEncoder();
         enc.Frames.Add(BitmapFrame.Create(rtb));
