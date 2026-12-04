@@ -36,6 +36,7 @@ public partial class App : Application
             return;
         }
         if (e.Args.Length >= 2 && e.Args[0] == "--taskbar-test") { TaskbarTest(e.Args[1]); return; }
+        if (e.Args.Length >= 2 && e.Args[0] == "--notif-probe") { MonnyNotch.MainWindow.ProbeNotifications(e.Args[1]); Shutdown(); return; }
         // The surfaces are small, so drawing them without a graphics device saves a lot of memory.
         RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
         if (e.Args.Length >= 2 && e.Args[0] == "--export-icons")

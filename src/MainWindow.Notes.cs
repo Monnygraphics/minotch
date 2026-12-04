@@ -55,24 +55,46 @@ public partial class MainWindow
         TabNotes.Tag = null;
     }
 
+    NotificationDb? appNotes;
+
+    /// <summary>Other apps' notifications, read from the list Windows keeps. Starts off the UI thread.</summary>
     internal async Task TryStartNotificationBridgeAsync()
     {
-        if (!NotificationBridge.IsSupported)
+        if (!settings.MirrorNotifications || !NotificationDb.Available) return;
+        try
         {
-            // Show "Set up notifications" button in the UI - set NoteHint text
-            Dispatcher.Invoke(() => NoteHint.Text =
-                "Windows notifications are not set up yet.\nRun installer\\enable-notifications.ps1 once to enable them.");
-            return;
+            var db = new NotificationDb();
+            var backlog = await Task.Run(() => db.Start());
+            appNotes = db;
+            NoteHint.Text = "Nothing yet. Notifications from your apps and what the island says show up here.";
+            foreach (var n in backlog.OrderBy(n => n.Id)) AddAppNote(n, popUp: false);
+            db.Added += n => Dispatcher.BeginInvoke(() => AddAppNote(n, popUp: true));
         }
-        bool ok = await NotificationBridge.TryStartAsync();
-        if (!ok)
+        catch (Exception ex)
         {
-            Dispatcher.Invoke(() => NoteHint.Text =
-                "Notification access was denied.\nCheck Settings > Privacy > Notifications.");
-            return;
+            NoteHint.Text = "Nothing yet. What the island says shows up here.\n\nWindows notifications could not be read: " + ex.Message;
         }
-        NotificationBridge.NotificationAdded   += n => Dispatcher.Invoke(() =>
-            Remember(n.AppName.Length > 0 ? "" : "", n.Title.Length > 0 ? n.Title : n.AppName, n.Body));
-        NotificationBridge.NotificationRemoved += id => { /* optionally mark dismissed */ };
+    }
+
+    void AddAppNote(WinNotification n, bool popUp)
+    {
+        var icon = ShellIcons.Get(NotificationDb.IconPath(n.AppId), 32);
+        string title = n.Title.Length > 0 ? n.Title : n.AppName;
+        string sub = n.Title.Length > 0 && n.AppName.Length > 0 ? $"{n.AppName}  ·  {n.Body}".TrimEnd(' ', '·') : n.Body;
+        if (popUp && settings.ShowAppNotices) Notify("", title, sub, icon);
+        else Remember("", title, sub, icon);
+        if (!popUp) TabNotes.Tag = null; // the backlog at start is not news
+    }
+
+    /// <summary>--notif-probe file: list what would be read, for checking on a PC.</summary>
+    internal static void ProbeNotifications(string file)
+    {
+        try
+        {
+            var db = new NotificationDb();
+            var list = db.Read(-1, 15);
+            File.WriteAllLines(file, list.Select(n => $"{n.Id}\t{n.ArrivedAt:yyyy-MM-dd HH:mm}\t{n.AppName}\t{n.AppId}\t{n.Title.Length} chars title\t{n.Body.Length} chars body"));
+        }
+        catch (Exception ex) { File.WriteAllText(file, "error: " + ex); }
     }
 }

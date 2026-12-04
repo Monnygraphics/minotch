@@ -61,6 +61,8 @@ public sealed class Settings
     public bool ShowCapsHud { get; set; } = true;
     public bool ShowBatteryHud { get; set; } = true;
     public bool ShowTrackHud { get; set; } = true;
+    public bool MirrorNotifications { get; set; } = true; // read other apps' notifications into the Notifications tab
+    public bool ShowAppNotices { get; set; } = true; // and pop them up on the island
     public bool TitleInPill { get; set; }
     public int ClipboardHistorySize { get; set; } = 12;
     public int ClipboardKeepHours { get; set; } = 10;

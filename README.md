@@ -13,7 +13,7 @@ Version 0.8. Made by Bethwel Monny. Free, MIT licence.
 
 1. Open the [latest release](../../releases/latest) and download `MonnyNotch-win-x64.zip`.
 2. Unzip it anywhere, for example your Downloads folder.
-3. Right-click `install.ps1` and choose **Run with PowerShell**. No administrator rights, and nothing
+3. Double-click `Install MonnyNotch.bat` (or right-click `install.ps1` > **Run with PowerShell**). No administrator rights, and nothing
    else to install. It copies the app to `%LOCALAPPDATA%\Programs\MonnyNotch`, adds it to the Start
    menu and starts it. The settings window opens on the first run.
 
@@ -46,7 +46,7 @@ Tips for the first run:
 | Slim when covered | A maximised or full-screen window in front shrinks the island to a thin strip. Rest the mouse at the top centre to open it. |
 | Hide until hover | Optional (tray menu). The island is invisible until the mouse rests at the top centre. Pop-ups still appear, then hide again. |
 | Music | Now playing from any app that uses Windows media controls. Art, title, artist, wave progress (click to seek), previous / play-pause / next, volume. |
-| Notifications | History of the last 24 things the island said: track changes, screenshot saved, focus timer done. Kept in memory only. |
+| Notifications | Your apps' notifications as they arrive (WhatsApp, mail, Phone Link, Chrome sites and the rest), plus what the island says. The last 24, newest first, in memory only. Read from the list Windows already keeps for you, so nothing to set up. |
 | Shelf | Drop files on the island to park them. Drag them back out into any app, double-click to open. Survives restarts. |
 | Clipboard history | Last 12 copies, kept 10 hours, in memory only unless pinned. Skips password managers that mark their copies private. |
 | Controls | Wi-Fi and Bluetooth switches, mic mute, Quiet (silences MonnyNotch pop-ups), volume, brightness (hidden if the screen has no support), battery, output device, screenshot. |
@@ -74,7 +74,7 @@ Tips for the first run:
 | Tools | Snip to shelf, colour picker, screenshot folder, keep awake, quick note saved to Documents\MonnyNotch\notes.md. |
 | Windows taskbar | Optional hiding, off by default. It returns on quit, after a crash (a small guard process), at the next start, from the tray, or with Ctrl+Alt+Shift+Backspace. |
 | AI and scripts | Optional local endpoint for pop-ups and progress. See docs/AI-HOOKS.md. |
-| Install | The build on the repository's Actions tab needs nothing installed: unzip, run install.ps1. |
+| Install | The build on the repository's Actions tab needs nothing installed: unzip, double-click Install MonnyNotch.bat. |
 | Tray | Settings, open island, quick search, bring back the taskbar, quit. |
 
 ## Settings

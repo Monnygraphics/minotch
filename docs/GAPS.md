@@ -42,7 +42,7 @@ commit, push. Anything not proven stays listed here.
 
 | Gap | Fix | Proof |
 | --- | --- | --- |
-| Mirror other apps' notifications | Sparse package identity via `installer/pkg/AppxManifest.xml` + `enable-notifications.ps1` (self-signed cert, `Add-AppxPackage -ExternalLocation`), then `UserNotificationListener` in `src/Notifications/NotificationBridge.cs`; `TryStartNotificationBridgeAsync()` wires live notifications into the Notes history | build only; hands-on test requires the sparse package to be registered first |
+| Mirror other apps' notifications | Read the list Windows keeps for the person (wpndatabase.db) read-only through Windows' own SQLite; no package, certificate or Developer Mode | `--notif-probe`: reads this PC's WhatsApp, Phone Link and Chrome notifications with Developer Mode off |
 | Installer blocked by PowerShell execution policy on friends' machines | `installer/Install MonnyNotch.bat` runs `powershell -ExecutionPolicy Bypass`; `install.ps1` now has SmartScreen guidance at the top | build only |
 
 ## Open: needs a hands-on test

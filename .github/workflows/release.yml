@@ -22,7 +22,7 @@ jobs:
       - name: Add the installer
         shell: pwsh
         run: |
-          Copy-Item installer/*.ps1 out/
+          Copy-Item installer/*.ps1, installer/*.bat out/
           Copy-Item README.md, LICENSE out/
       - uses: actions/upload-artifact@v4
         with:

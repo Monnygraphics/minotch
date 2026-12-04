@@ -118,6 +118,9 @@ internal sealed class SettingsWindow : Window
                 Switch("Charger", "Plugged in or out", s.ShowBatteryHud, v => s.ShowBatteryHud = v);
                 Switch("Caps Lock", "On or off", s.ShowCapsHud, v => s.ShowCapsHud = v);
                 Switch("Track changes", "A new song or video", s.ShowTrackHud, v => s.ShowTrackHud = v);
+                Switch("Other apps' notifications", "WhatsApp, mail, calendar and the rest, as they arrive", s.ShowAppNotices, v => s.ShowAppNotices = v);
+                Head("Windows notifications");
+                Switch("Keep them in the Notifications tab", "Read from the list Windows already keeps for you. Stays on this PC, in memory only. Takes effect at the next start", s.MirrorNotifications, v => s.MirrorNotifications = v);
                 Head("Game strip");
                 Choice("Show the strip", "Processor, graphics, memory, network and clock", new[] { ("Off", "Off"), ("In full screen", "FullScreen"), ("Always", "Always") }, s.GameStripMode, v => s.GameStripMode = v);
                 Head("Manners");
