@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 
 namespace MonnyNotch;
 
-public sealed record ClaudeSession(string Id, int Pid, string Title, string Folder, string State, string Detail, long Started);
+public sealed record ClaudeSession(string Id, int Pid, string Title, string Folder, string State, string Detail, long Started, string HostId = "");
 
 /// <summary>
 /// Running Claude Code sessions, found without any setup. This carries over the separate Claude Session Widget:
@@ -58,7 +58,7 @@ internal sealed class ClaudeSessions
         bool waiting = transcript != null && !busy && age > 5 && Waiting(id, transcript, updated.Ticks);
         var state = waiting ? "needs" : busy ? "working" : "done";
         var detail = waiting ? "Waiting for you" : busy ? "Working" : "Idle, " + Ago(age);
-        return new ClaudeSession(id, pid, title, folder, state, detail, started);
+        return new ClaudeSession(id, pid, title, folder, state, detail, started, Text("hostSessionId")); // hostSessionId: the Claude app's own id for it
     }
 
     static bool IsClaude(int pid)
@@ -150,6 +150,21 @@ internal sealed class ClaudeSessions
     {
         DesktopMinimized(); // finds the window if we have not yet
         return claudeWindow != IntPtr.Zero && Native.IsWindowVisible(claudeWindow);
+    }
+
+    static readonly Regex HostIdRx = new("^local_[A-Za-z0-9-]{1,64}$", RegexOptions.Compiled);
+
+    /// <summary>Opens that exact session in the Claude desktop app through its claude://code/continue link.</summary>
+    public static bool OpenInApp(string hostId)
+    {
+        if (!HostIdRx.IsMatch(hostId)) return false;
+        try
+        {
+            Process.Start(new ProcessStartInfo("claude://code/continue?session=" + hostId) { UseShellExecute = true })?.Dispose();
+            if (claudeWindow != IntPtr.Zero && IsWindow(claudeWindow)) AppWindows.Toggle(claudeWindow, false);
+            return true;
+        }
+        catch { return false; }
     }
 
     /// <summary>Bring forward the window the session lives in: walk up to the first parent that has one.</summary>

@@ -66,6 +66,7 @@ public partial class MainWindow
             var a = agents.FirstOrDefault(x => x.Id == f.Id);
             if (a == null) { agents.Add(a = new AgentSession { Id = f.Id, State = f.State, Agent = "Claude Code" }); changed = true; }
             a.Pid = f.Pid;
+            a.HostId = f.HostId;
             a.Project = f.Folder;
             a.Title = f.Title;
             // A hook report is exact; do not overwrite one with a guess for a little while.

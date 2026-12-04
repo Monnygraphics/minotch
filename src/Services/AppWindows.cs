@@ -101,6 +101,11 @@ internal static class AppWindows
     {
         if (isFront) { ShowWindow(h, 6); return; } // minimise
         if (Native.IsIconic(h)) ShowWindow(h, 9);  // restore
+        if (SetForegroundWindow(h) && Native.GetForegroundWindow() == h) return;
+        // Windows refuses to hand the front to an app that is not in front itself (the island and dock never
+        // take focus). A tap of Alt counts as fresh input, which lifts that lock for the next call.
+        keybd_event(0x12, 0, 0, UIntPtr.Zero);
+        keybd_event(0x12, 0, 2, UIntPtr.Zero);
         SetForegroundWindow(h);
     }
 

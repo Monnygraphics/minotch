@@ -9,6 +9,7 @@ public sealed class AgentSession
 {
     public string Id = "", Agent = "", Project = "", Title = "", Detail = "", State = "working"; // working | needs | done
     public int Pid;          // set when found on this PC without a hook
+    public string HostId = ""; // the Claude desktop app's session id (local_...), when it runs there
     public DateTime Hooked;  // last exact report from a hook
     public DateTime Updated = DateTime.Now;
 }
@@ -128,6 +129,9 @@ public partial class MainWindow
 
     void FocusProject(AgentSession a)
     {
+        // Several sessions share one Claude window, so bringing the window forward is not enough:
+        // the app's own link opens the exact session.
+        if (ClaudeSessions.OpenInApp(a.HostId)) { Collapse(); return; }
         if (a.Pid > 0 && ClaudeSessions.Focus(a.Pid)) { Collapse(); return; }
         var windows = AppWindows.List();
         var match = windows.FirstOrDefault(w => a.Project.Length > 1 && w.Title.Contains(a.Project, StringComparison.OrdinalIgnoreCase))
