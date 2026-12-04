@@ -144,13 +144,13 @@
       <h1>A notch for Windows that stays <em>out of the way</em></h1>
       <p>Music, notifications, timers and your Claude sessions, one hover away at the top of your screen. Free and open source.</p>
       <div class="cta">
-        <a class="btn btn-gold" href="https://github.com/Monnygraphics/minotch/releases/latest/download/MiNotch-win-x64.zip">
+        <a class="btn btn-gold" href="https://apps.microsoft.com/detail/9PBXZJNT6286">
           <svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M224 144v64a8 8 0 0 1-8 8H40a8 8 0 0 1-8-8v-64a8 8 0 0 1 16 0v56h160v-56a8 8 0 0 1 16 0Zm-101.66 5.66a8 8 0 0 0 11.32 0l40-40a8 8 0 0 0-11.32-11.32L136 124.69V32a8 8 0 0 0-16 0v92.69L93.66 98.34a8 8 0 0 0-11.32 11.32Z"/></svg>
-          Download for Windows
+          Get it from Microsoft Store
         </a>
         <a class="btn btn-ghost" href="#install">Other ways to install</a>
       </div>
-      <p class="small">Windows 10 and 11, 64-bit. About 70 MB. Nothing else to install.</p>
+      <p class="small">Free for Windows 10 and 11. One click to install, and it updates itself.</p>
     </div>
     <div class="screen" aria-label="MiNotch at the top of a screen">
       <img class="pill" src="img/pill.webp" alt="The resting activity pill: a red Claude light and a timer at 12:15" width="216" height="84">
@@ -161,14 +161,19 @@
   <section id="install">
     <div class="wrap">
       <h2>Install it your way</h2>
-      <p class="lead">Every way ends the same: MiNotch installed for you only, in your own folders, with no administrator rights.</p>
+      <p class="lead">The Microsoft Store is the easiest. Every way is free and needs no administrator rights.</p>
       <div class="install">
+        <div class="panel wide">
+          <h3>Microsoft Store</h3>
+          <p>Open <a href="https://apps.microsoft.com/detail/9PBXZJNT6286">MiNotch in the Microsoft Store</a> and choose Download. No unknown-publisher warning, and updates arrive by themselves.</p>
+          <div class="code"><code id="winget">winget install --id 9PBXZJNT6286 --source msstore</code><button class="copy" type="button" data-copy="winget">Copy</button></div>
+        </div>
         <div class="panel">
-          <h3>Download</h3>
+          <h3>Zip download</h3>
           <ol>
             <li><a href="https://github.com/Monnygraphics/minotch/releases/latest/download/MiNotch-win-x64.zip">Download the zip</a> and unzip it.</li>
             <li>Double-click <b>Install MiNotch.bat</b>.</li>
-            <li>If Windows says it protected your PC, click <b>More info</b>, then <b>Run anyway</b>. That shows once, because MiNotch is new and not yet code-signed.</li>
+            <li>If Windows says it protected your PC, click <b>More info</b>, then <b>Run anyway</b>. That shows once, because the zip version is not code-signed.</li>
           </ol>
         </div>
         <div class="panel">
@@ -220,7 +225,7 @@
       <h2>Good to know</h2>
       <div class="notes">
         <div><h3>Your data stays on your PC</h3><p>No account, ads or tracking. The weather sends only your city's rough position. <a href="https://github.com/Monnygraphics/minotch/blob/master/PRIVACY.md">Privacy policy</a>.</p></div>
-        <div><h3>Coming to the Microsoft Store</h3><p>The Store version installs in one click with no warning and updates itself.</p></div>
+        <div><h3>Pick one version</h3><p>Use the Store version or the zip, not both. If you have the zip version, quit and uninstall it before installing from the Store.</p></div>
         <div><h3>On a Mac?</h3><p>MiNotch is Windows only for now. There is an experimental <a href="https://github.com/Monnygraphics/minotch/blob/master/ports/macos/PROMPT.md">build prompt</a> an AI agent can follow to make a native Mac version. It has not been tested yet.</p></div>
         <div><h3>Free and open source</h3><p>MIT licence. Read the code, build it yourself or suggest a feature on <a href="https://github.com/Monnygraphics/minotch">GitHub</a>.</p></div>
       </div>

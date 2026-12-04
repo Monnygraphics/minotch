@@ -8,7 +8,11 @@ MiNotch is a notch, dynamic island and dock for Windows 10 and 11 (C# / WPF on .
 ## Installing it for someone
 
 1. Check the operating system first.
-2. **Windows 10 or 11 (x64):** run this in PowerShell (no administrator rights needed):
+2. **Windows 10 or 11 (x64):** the Microsoft Store version is preferred: https://apps.microsoft.com/detail/9PBXZJNT6286
+   or `winget install --id 9PBXZJNT6286 --source msstore`. If winget asks to accept agreements, let the
+   person decide. Check first that no zip copy is already installed in `%LOCALAPPDATA%\Programs\MiNotch`.
+
+   If the Store is not available, run this in PowerShell (no administrator rights needed):
 
    ```powershell
    irm https://monnygraphics.github.io/minotch/install.ps1 | iex

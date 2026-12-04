@@ -13,7 +13,18 @@ Version 0.9.3. Called MonnyNotch up to 0.8; installing 0.9 moves your settings a
 
 ## Install (Windows 10 or 11)
 
-A Microsoft Store version is on its way: no warning, one click, updates by themselves. Until then:
+### From the Microsoft Store (easiest)
+
+[**Get MiNotch from the Microsoft Store**](https://apps.microsoft.com/detail/9PBXZJNT6286). No warning, one click, and it updates itself.
+Or from a terminal:
+
+```powershell
+winget install --id 9PBXZJNT6286 --source msstore
+```
+
+Use the Store version or the zip, not both.
+
+### From the zip
 
 1. Open the [latest release](../../releases/latest) and download `MiNotch-win-x64.zip`.
 2. Unzip it anywhere, for example your Downloads folder.
