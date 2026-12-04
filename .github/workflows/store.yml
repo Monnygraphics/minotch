@@ -1,0 +1,91 @@
+name: store package
+
+# Builds MiNotch as a Microsoft Store package (MSIX) and proves it installs and starts.
+# The unsigned .msix in the run's artifacts is what gets uploaded to Partner Center; Microsoft signs it.
+# Set these repository variables from Partner Center > MiNotch > Product identity first:
+#   STORE_IDENTITY_NAME      Package/Identity/Name
+#   STORE_PUBLISHER          Package/Identity/Publisher  (CN=...)
+#   STORE_PUBLISHER_DISPLAY  Package/Properties/PublisherDisplayName
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  msix:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Publish the app into the package folder
+        run: dotnet publish src/MonnyNotch.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -p:DebugType=none -o pkg
+
+      - name: Fill in the manifest and add the tile images
+        shell: pwsh
+        env:
+          NAME: ${{ vars.STORE_IDENTITY_NAME }}
+          PUBLISHER: ${{ vars.STORE_PUBLISHER }}
+          PUBLISHER_DISPLAY: ${{ vars.STORE_PUBLISHER_DISPLAY }}
+        run: |
+          $version = ([xml](Get-Content src/MonnyNotch.csproj)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+          $version = "$version.0"
+          $name = if ($env:NAME) { $env:NAME } else { 'MiNotch.Preview' }
+          $publisher = if ($env:PUBLISHER) { $env:PUBLISHER } else { 'CN=MiNotch Preview' }
+          $display = if ($env:PUBLISHER_DISPLAY) { $env:PUBLISHER_DISPLAY } else { 'MiNotch' }
+          $m = Get-Content store/AppxManifest.xml -Raw
+          $m = $m.Replace('__NAME__', $name).Replace('__PUBLISHER__', [Security.SecurityElement]::Escape($publisher)).Replace('__VERSION__', $version).Replace('__PUBLISHER_DISPLAY__', [Security.SecurityElement]::Escape($display))
+          Set-Content pkg/AppxManifest.xml $m -Encoding utf8
+          Copy-Item store/Assets pkg/Assets -Recurse
+          "PUBLISHER=$publisher" >> $env:GITHUB_ENV
+          "IDNAME=$name" >> $env:GITHUB_ENV
+          "Packaging $name $version for $publisher"
+
+      - name: Make the package
+        shell: pwsh
+        run: |
+          $sdk = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\10.*\x64\makeappx.exe' | Sort-Object FullName | Select-Object -Last 1
+          if (-not $sdk) { throw 'Windows SDK not found on the runner' }
+          $bin = $sdk.DirectoryName
+          "SDK=$bin" >> $env:GITHUB_ENV
+          Push-Location pkg
+          & "$bin\makepri.exe" createconfig /cf ..\priconfig.xml /dq en-US /o | Out-Null
+          & "$bin\makepri.exe" new /pr . /cf ..\priconfig.xml /of resources.pri /o
+          if ($LASTEXITCODE) { throw 'makepri failed' }
+          Pop-Location
+          & "$bin\makeappx.exe" pack /d pkg /p MiNotch-store.msix /o
+          if ($LASTEXITCODE) { throw 'makeappx failed' }
+          Get-Item MiNotch-store.msix | Select-Object Name, Length
+
+      - name: Test it installs and starts (signed here with a throwaway certificate)
+        shell: pwsh
+        run: |
+          Copy-Item MiNotch-store.msix test.msix
+          $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject $env:PUBLISHER -CertStoreLocation Cert:\CurrentUser\My -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}')
+          & "$env:SDK\signtool.exe" sign /fd SHA256 /sha1 $cert.Thumbprint test.msix
+          if ($LASTEXITCODE) { throw 'signing the test copy failed' }
+          Export-Certificate -Cert $cert -FilePath test.cer | Out-Null
+          Import-Certificate -FilePath test.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
+          Add-AppxPackage -Path test.msix
+          $p = Get-AppxPackage -Name $env:IDNAME
+          if (-not $p) { throw 'package did not install' }
+          "installed: $($p.PackageFullName)"
+          Start-Process "shell:AppsFolder\$($p.PackageFamilyName)!MiNotch"
+          Start-Sleep 15
+          $running = Get-Process MiNotch -ErrorAction SilentlyContinue
+          if (-not $running) { throw 'MiNotch did not start from the package' }
+          "running from the package: $($running.Count) process(es), $([math]::Round(($running | Measure-Object WorkingSet64 -Sum).Sum / 1MB)) MB"
+          $running | Stop-Process -Force
+          Start-Sleep 3
+          Remove-AppxPackage -Package $p.PackageFullName
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MiNotch-store-msix
+          path: MiNotch-store.msix
+          if-no-files-found: error

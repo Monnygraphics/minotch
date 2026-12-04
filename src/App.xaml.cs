@@ -173,12 +173,14 @@ public partial class App : Application
 
     public static bool StartupEnabled()
     {
+        if (StorePackage.Packaged) return StorePackage.StartupEnabled();
         using var k = Registry.CurrentUser.OpenSubKey(RunKey);
         return k?.GetValue("MiNotch") != null || k?.GetValue("MonnyNotch") != null;
     }
 
     public static void SetStartup(bool on)
     {
+        if (StorePackage.Packaged) { StorePackage.SetStartup(on); return; }
         using var k = Registry.CurrentUser.CreateSubKey(RunKey);
         k.DeleteValue("MonnyNotch", false); // the name before 0.9
         if (on) k.SetValue("MiNotch", $"\"{Environment.ProcessPath}\"");

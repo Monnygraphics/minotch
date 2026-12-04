@@ -64,6 +64,7 @@ public partial class MainWindow
     {
         if (selfTest || ReadOnly) return;
         if (!settings.MirrorNotifications) { appNotes?.Dispose(); appNotes = null; return; }
+        if (StorePackage.Packaged) { if (!storeNotes && (DateTime.Now - appNotesTried).TotalMinutes >= 5) _ = StartStoreNotificationsAsync(); return; }
         if (appNotes != null || appNotesStarting || (DateTime.Now - appNotesTried).TotalSeconds < 30) return;
         _ = TryStartNotificationBridgeAsync();
     }
@@ -71,6 +72,7 @@ public partial class MainWindow
     /// <summary>Other apps' notifications, read from the list Windows keeps. Starts off the UI thread.</summary>
     internal async Task TryStartNotificationBridgeAsync()
     {
+        if (StorePackage.Packaged) { await StartStoreNotificationsAsync(); return; }
         if (!settings.MirrorNotifications || !NotificationDb.Available || appNotes != null || appNotesStarting) return;
         appNotesStarting = true;
         appNotesTried = DateTime.Now;
@@ -86,6 +88,29 @@ public partial class MainWindow
         catch (Exception ex)
         {
             NoteHint.Text = "Nothing yet. What the island says shows up here.\n\nWindows notifications could not be read yet (" + ex.Message + "). Trying again shortly.";
+        }
+        finally { appNotesStarting = false; }
+    }
+
+    bool storeNotes;
+
+    /// <summary>The Store package reads notifications through Windows' own permission, asked once.</summary>
+    async Task StartStoreNotificationsAsync()
+    {
+        if (storeNotes || appNotesStarting || !settings.MirrorNotifications) return;
+        appNotesStarting = true;
+        appNotesTried = DateTime.Now;
+        try
+        {
+            var now = await StorePackage.StartListeningAsync(n => Dispatcher.BeginInvoke(() => AddAppNote(n, popUp: true)));
+            if (now == null)
+            {
+                NoteHint.Text = "Nothing yet. What the island says shows up here.\n\nTo see your apps' notifications here, allow MiNotch in Windows Settings > Privacy & security > Notifications.";
+                return;
+            }
+            storeNotes = true;
+            NoteHint.Text = "Nothing yet. Notifications from your apps and what the island says show up here.";
+            foreach (var n in now.OrderBy(n => n.Id)) AddAppNote(n, popUp: false);
         }
         finally { appNotesStarting = false; }
     }
