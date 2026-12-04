@@ -9,7 +9,7 @@ that opens when you hover it. One look: Olympus Glass (dark glass, gold hairline
 No code, art or fonts were taken from NotchPixel. Its licence forbids decompiling it, so
 this was rebuilt from scratch using only its public feature list and how it behaves on screen.
 
-Version 0.9.2. Called MonnyNotch up to 0.8; installing 0.9 moves your settings across. Made by Bethwel Monny. Free, MIT licence.
+Version 0.9.3. Called MonnyNotch up to 0.8; installing 0.9 moves your settings across. Made by Bethwel Monny. Free, MIT licence.
 
 ## Install (Windows 10 or 11)
 

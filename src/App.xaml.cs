@@ -87,7 +87,12 @@ public partial class App : Application
 
         if (bench != null) { _ = win.RunBenchAsync(bench, search, dock); return; }
         BuildTray();
-        if (firstRun) { settings.Save(); ShowSettings(welcome: true); }
+        if (firstRun)
+        {
+            settings.Save();
+            // After the dock and taskbar are set up (queued above at the same priority), so the window shows their real state.
+            Dispatcher.BeginInvoke(() => ShowSettings(welcome: true), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        }
     }
 
     public void ToggleSearch()
