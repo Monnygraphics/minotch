@@ -107,7 +107,7 @@ Pictures\MiNotch unless you choose another folder.
 Needs the .NET 8 SDK.
 
 ```powershell
-dotnet publish src/MiNotch.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o dist
+dotnet publish src/MonnyNotch.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o dist
 ```
 
 ```powershell
