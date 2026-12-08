@@ -41,8 +41,11 @@ MiNotch is a notch, dynamic island and dock for Windows 10 and 11 (C# / WPF on .
 ## Building from source (Windows)
 
 ```powershell
-dotnet publish src/MonnyNotch.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o dist
+dotnet publish src/MonnyNotch.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o dist
 ```
+
+The extra flags match the release build. Without `IncludeNativeLibrariesForSelfExtract`, the exe crashes on
+startup when it is run alone or installed by itself (`DllNotFoundException` from WPF).
 
 `dist\MiNotch.exe --selftest <folder>` renders every island state to PNG and exits, which is the quickest
 way to check a change. `docs/GAPS.md` lists what is untested or not built.

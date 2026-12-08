@@ -313,28 +313,28 @@
             <!-- Controls -->
             <StackPanel x:Name="ControlsPanel" Visibility="Collapsed">
               <UniformGrid Columns="4" Margin="-3,0">
-                <ToggleButton x:Name="WifiTile" Style="{StaticResource Tile}" Click="Wifi_Click">
+                <ToggleButton x:Name="WifiTile" Style="{StaticResource Tile}" Click="Wifi_Click" Tag="ms-settings:network-wifi" MouseRightButtonUp="MoreSettings_RightClick" ToolTip="Right-click for Wi-Fi settings">
                   <StackPanel>
                     <TextBlock Style="{StaticResource TileIcon}" Text="&#xE701;"/>
                     <TextBlock Style="{StaticResource TileName}" Text="Wi-Fi"/>
                     <TextBlock x:Name="WifiSub" Style="{StaticResource TileSub}" Text=" "/>
                   </StackPanel>
                 </ToggleButton>
-                <ToggleButton x:Name="BtTile" Style="{StaticResource Tile}" Click="Bluetooth_Click">
+                <ToggleButton x:Name="BtTile" Style="{StaticResource Tile}" Click="Bluetooth_Click" Tag="ms-settings:bluetooth" MouseRightButtonUp="MoreSettings_RightClick" ToolTip="Right-click for Bluetooth settings">
                   <StackPanel>
                     <TextBlock Style="{StaticResource TileIcon}" Text="&#xE702;"/>
                     <TextBlock Style="{StaticResource TileName}" Text="Bluetooth"/>
                     <TextBlock x:Name="BtSub" Style="{StaticResource TileSub}" Text=" "/>
                   </StackPanel>
                 </ToggleButton>
-                <ToggleButton x:Name="MicTile" Style="{StaticResource Tile}" Click="Mic_Click">
+                <ToggleButton x:Name="MicTile" Style="{StaticResource Tile}" Click="Mic_Click" Tag="ms-settings:sound" MouseRightButtonUp="MoreSettings_RightClick" ToolTip="Right-click for sound settings">
                   <StackPanel>
                     <TextBlock x:Name="MicIcon" Style="{StaticResource TileIcon}" Text="&#xE720;"/>
                     <TextBlock Style="{StaticResource TileName}" Text="Mic"/>
                     <TextBlock x:Name="MicSub" Style="{StaticResource TileSub}" Text=" "/>
                   </StackPanel>
                 </ToggleButton>
-                <ToggleButton x:Name="QuietTile" Style="{StaticResource Tile}" Click="Quiet_Click" ToolTip="Silence MonnyNotch pop-ups">
+                <ToggleButton x:Name="QuietTile" Style="{StaticResource Tile}" Click="Quiet_Click" Tag="ms-settings:notifications" MouseRightButtonUp="MoreSettings_RightClick" ToolTip="Silence MonnyNotch pop-ups. Right-click for Windows notification and Do Not Disturb settings">
                   <StackPanel>
                     <TextBlock Style="{StaticResource TileIcon}" Text="&#xE708;"/>
                     <TextBlock Style="{StaticResource TileName}" Text="Quiet"/>
@@ -342,14 +342,14 @@
                   </StackPanel>
                 </ToggleButton>
               </UniformGrid>
-              <Border Style="{StaticResource WideRow}">
+              <Border Style="{StaticResource WideRow}" Tag="ms-settings:sound" MouseRightButtonUp="MoreSettings_RightClick" ToolTip="Right-click for sound settings">
                 <DockPanel>
                   <TextBlock DockPanel.Dock="Left" Style="{StaticResource RowIcon}" Text="&#xE767;"/>
                   <TextBlock x:Name="VolOut" DockPanel.Dock="Right" Style="{StaticResource RowValue}" Width="30"/>
                   <Slider x:Name="ControlVol" Style="{StaticResource GoldSlider}" ValueChanged="Volume_Changed"/>
                 </DockPanel>
               </Border>
-              <Border x:Name="BrightRow" Style="{StaticResource WideRow}">
+              <Border x:Name="BrightRow" Style="{StaticResource WideRow}" Tag="ms-settings:display" MouseRightButtonUp="MoreSettings_RightClick" ToolTip="Right-click for display settings">
                 <DockPanel>
                   <TextBlock DockPanel.Dock="Left" Style="{StaticResource RowIcon}" Text="&#xE706;"/>
                   <TextBlock x:Name="BrightOut" DockPanel.Dock="Right" Style="{StaticResource RowValue}" Width="30"/>

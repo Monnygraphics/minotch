@@ -70,6 +70,14 @@ public partial class MainWindow
     async void Wifi_Click(object s, RoutedEventArgs e) => await ToggleRadioAsync(RadioKind.WiFi, WifiTile, WifiSub);
     async void Bluetooth_Click(object s, RoutedEventArgs e) => await ToggleRadioAsync(RadioKind.Bluetooth, BtTile, BtSub);
 
+    /// <summary>Right-click a quick setting (Wi-Fi, Bluetooth, sound, brightness, notifications) for its full Windows page.</summary>
+    void MoreSettings_RightClick(object s, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (s is not FrameworkElement f || f.Tag is not string uri) return;
+        e.Handled = true;
+        OpenShell(uri);
+    }
+
     async Task ToggleRadioAsync(RadioKind kind, ToggleButton tile, System.Windows.Controls.TextBlock sub)
     {
         bool on = tile.IsChecked == true;
