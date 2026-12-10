@@ -41,6 +41,7 @@ public sealed class Settings
     public bool ClaudeSessionsEnabled { get; set; } = true;
     public string PlayerWave { get; set; } = "Wave";
     public string DockHide { get; set; } = "Covered"; // Covered | Always | Never
+    public bool DockIdleHide { get; set; } = true; // also hide every dock after a minute without input
     public string ClaudeFollow { get; set; } = "Both"; // Both | Notch | Dock | Off
     public string MicKey { get; set; } = "Ctrl+Alt+M";
     public string StripKey { get; set; } = "Ctrl+Alt+G";

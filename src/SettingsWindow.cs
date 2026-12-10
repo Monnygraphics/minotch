@@ -108,7 +108,10 @@ internal sealed class SettingsWindow : Window
                 break;
             case "Dock":
                 Head("Behaviour");
-                Choice("Hide the dock", "A click on it keeps it open until you click elsewhere", new[] { ("When covered", "Covered"), ("Always", "Always"), ("Never", "Never") }, s.DockHide, v => s.DockHide = v, look: true);
+                Switch("Automatically hide the dock", "Touch the bottom edge to bring it up. It stays on the desktop", s.DockHide == "Always", v => { s.DockHide = v ? "Always" : "Covered"; Dispatcher.BeginInvoke(new Action(() => Build())); }, look: true);
+                if (s.DockHide != "Always")
+                    Choice("When auto-hide is off", "A click on the dock keeps it open until you click elsewhere", new[] { ("Make room for windows", "Covered"), ("Always show", "Never") }, s.DockHide, v => s.DockHide = v, look: true);
+                Switch("Hide when the PC is idle", "After 60 seconds with no input, unless you are on the desktop", s.DockIdleHide, v => s.DockIdleHide = v, look: true);
                 Switch("A dock on every screen", "Off keeps it on the main screen only", s.DockAllScreens, v => s.DockAllScreens = v, look: true);
                 Switch("Window previews", "Pictures when you rest on an open app", s.DockPreviews, v => s.DockPreviews = v, look: true);
                 Switch("Icons swell under the mouse", "Off keeps the dock still", s.DockSwell, v => s.DockSwell = v, look: true);

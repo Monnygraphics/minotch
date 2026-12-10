@@ -23,6 +23,8 @@ internal sealed class DockManager
     List<AppWindow> windows = new();
     IntPtr lastFront;
     System.Drawing.Rectangle? busyScreen; // the monitor being worked on; only its dock gives way
+    bool onDesktop;
+    readonly HashSet<DockWindow> clear = new(); // docks with nothing to give way to: they stay up
     readonly Dictionary<string, string> names = new(StringComparer.OrdinalIgnoreCase);
     DateTime refreshed;
     System.Threading.Timer? sentinel;
@@ -71,6 +73,7 @@ internal sealed class DockManager
         foreach (var d in docks) d.Close();
         docks.Clear();
         state.Clear();
+        clear.Clear();
     }
 
     /// <summary>Monitors were added, removed or resized.</summary>
@@ -137,6 +140,7 @@ internal sealed class DockManager
         if (focused != null)
         {
             lastFront = front;
+            onDesktop = false;
             var r = focused.Bounds;
             busyScreen = System.Windows.Forms.Screen.FromRectangle(System.Drawing.Rectangle.FromLTRB(r.Left, r.Top, r.Right, r.Bottom)).Bounds;
         }
@@ -145,7 +149,7 @@ internal sealed class DockManager
             var cls = new System.Text.StringBuilder(64);
             Native.GetClassName(front, cls, cls.Capacity);
             // The desktop frees every dock. Anything else (menus, our own surfaces) keeps the last answer.
-            if (cls.ToString() is "Progman" or "WorkerW") { lastFront = IntPtr.Zero; busyScreen = null; }
+            if (cls.ToString() is "Progman" or "WorkerW") { lastFront = IntPtr.Zero; busyScreen = null; onDesktop = true; }
         }
         if (!windows.Any(w => w.Handle == lastFront && !w.Minimized)) busyScreen = null;
 
@@ -156,8 +160,12 @@ internal sealed class DockManager
             d.SetApps(entries);
             d.SetStatus(status);
             var bar = d.Footprint();
-            bool covered = settings.DockHide == "Always" || settings.DockHide != "Never" && d.Screen == busyScreen && windows.Any(w => !w.Minimized && !w.ClickThrough &&
-                w.Bounds.Left < bar.Right && w.Bounds.Right > bar.Left && w.Bounds.Top < bar.Bottom - 2 && w.Bounds.Bottom > bar.Top + 2);
+            // On the desktop, or on a screen with no open window, the dock stays: no auto-hide, no idle hide.
+            bool empty = onDesktop || !windows.Any(w => !w.Minimized && !w.ClickThrough &&
+                w.Bounds.Right > d.Screen.Left && w.Bounds.Left < d.Screen.Right && w.Bounds.Bottom > d.Screen.Top && w.Bounds.Top < d.Screen.Bottom);
+            if (empty) clear.Add(d); else clear.Remove(d);
+            bool covered = !empty && (settings.DockHide == "Always" || settings.DockHide != "Never" && d.Screen == busyScreen && windows.Any(w => !w.Minimized && !w.ClickThrough &&
+                w.Bounds.Left < bar.Right && w.Bounds.Right > bar.Left && w.Bounds.Top < bar.Bottom - 2 && w.Bounds.Bottom > bar.Top + 2));
             var s = state[d];
             state[d] = (covered, s.revealed, s.away);
             if (d.Shown && newFront) d.BringToFront();
@@ -171,6 +179,8 @@ internal sealed class DockManager
     void Watch()
     {
         if (!Native.GetCursorPos(out var p)) return;
+        // No mouse or keyboard for a minute: every dock goes, on every screen, until there is input again.
+        bool idle = settings.DockIdleHide && Native.IdleFor >= TimeSpan.FromSeconds(60);
         foreach (var d in docks)
         {
             var (covered, revealed, away) = state[d];
@@ -179,8 +189,11 @@ internal sealed class DockManager
             var bar = d.Footprint();
             bool atEdge = p.X >= s.Left && p.X < s.Right && p.Y >= s.Bottom - 3 && p.Y < s.Bottom + 1;
             bool onBar = d.Shown && p.X >= bar.Left - 20 && p.X <= bar.Right + 20 && p.Y >= bar.Top - 14 * k && p.Y <= s.Bottom;
-            if (d.Held && Native.MouseDown && !onBar && !d.Busy && !d.PointerInPreview) d.Held = false;
-            if (!covered) { revealed = false; away = null; }
+            // With auto-hide on, a click does not hold the dock open: it leaves with the mouse, as the Windows taskbar does.
+            if (settings.DockHide == "Always" || d.Held && Native.MouseDown && !onBar && !d.Busy && !d.PointerInPreview) d.Held = false;
+            bool resting = idle && !d.Busy && !clear.Contains(d);
+            if (resting) { d.Held = false; revealed = false; away = null; }
+            else if (!covered) { revealed = false; away = null; }
             else if (d.Held && d.Shown) { revealed = true; away = null; }
             else if (atEdge || onBar || (revealed && d.Busy)) { revealed = true; away = null; } // never pull the bar from under the mouse
             else if (revealed)
@@ -189,7 +202,7 @@ internal sealed class DockManager
                 if ((DateTime.Now - away.Value).TotalMilliseconds > 900) { revealed = false; away = null; }
             }
             state[d] = (covered, revealed, away);
-            bool show = !covered || revealed;
+            bool show = revealed || !covered && !resting;
             if (show != d.Shown) d.SetShown(show);
         }
     }
