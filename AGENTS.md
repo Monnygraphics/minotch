@@ -40,12 +40,25 @@ MiNotch is a notch, dynamic island and dock for Windows 10 and 11 (C# / WPF on .
 
 ## Building from source (Windows)
 
+**Framework-dependent (recommended for local dev — uses the system .NET 8 runtime):**
+
+```powershell
+dotnet publish src/MonnyNotch.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=none -o dist
+```
+
+Requires .NET 8.0.8 or later installed on the machine. .NET 8.0.6 and earlier have a WPF bug
+(`DllNotFoundException` in `WindowsBase/NativeMethodsSetLastError.SetWindowLongPtrWndProc`) that
+crashes MiNotch on Windows 11 build 26100+ during window subclassing. The fix is in the runtime,
+not the app — use the system runtime 8.0.8+ and the crash is gone.
+
+**Self-contained (for GitHub release ZIPs — no .NET required on the target machine):**
+
 ```powershell
 dotnet publish src/MonnyNotch.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o dist
 ```
 
-The extra flags match the release build. Without `IncludeNativeLibrariesForSelfExtract`, the exe crashes on
-startup when it is run alone or installed by itself (`DllNotFoundException` from WPF).
+Requires SDK 8.0.400 or later so the bundled runtime is 8.0.8+. Older SDKs bundle .NET 8.0.6
+which has the WPF crash above.
 
 `dist\MiNotch.exe --selftest <folder>` renders every island state to PNG and exits, which is the quickest
 way to check a change. `docs/GAPS.md` lists what is untested or not built.
